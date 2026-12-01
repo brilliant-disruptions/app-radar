@@ -447,9 +447,9 @@
    "id": "dating",
    "name": "Dating & meeting people",
    "match": "dating|date|singles|meet|match|hookup|gay|lesbian|flirt|friends",
-   "effort": 4,
+   "effort": 5,
    "flags": [
-    "network effects",
+    "network effects / cold start",
     "moderation"
    ]
   },
@@ -457,9 +457,10 @@
    "id": "social-chat",
    "name": "Social & messaging",
    "match": "chat|messenger|social|community|talk|video call|text",
-   "effort": 4,
+   "effort": 5,
    "flags": [
-    "network effects"
+    "network effects / cold start",
+    "moderation"
    ]
   },
   {
