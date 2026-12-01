@@ -421,7 +421,15 @@ def build(today):
         payers = round(a["mrrMid"] / sub) if sub else None
         top_kw = sorted(kw_by_cat.get(a["category"], []), key=lambda k: -k["score"])[:3]
         pain = gaps["themes"][0]["share"] if gaps["themes"] else 0
-        priority = round(0.55 * a["score"] + 0.25 * gaps["negativePct"] + 0.2 * pain)
+        # the four gates (same as the dashboard playbook)
+        gates = {"proven": a["rank"] <= 60,
+                 "beatable": a["score"] >= 20 or a["ratings"] < 20000 or (gaps["recentAvg"] or 5) < a["rating"] - 0.2 or a["daysSinceUpdate"] > 365,
+                 "pain": pain >= 25 and gaps["negativePct"] >= 15,
+                 "notGiant": a["ratings"] < 500000}
+        passed = sum(gates.values())
+        confidence = "Low" if gaps["sampled"] < 30 or passed < 3 else "High" if passed == 4 and gaps["sampled"] >= 80 else "Medium"
+        evidence = 0.6 + 0.4 * min(1, gaps["sampled"] / 100)
+        priority = round(evidence * (0.45 * a["score"] + 0.25 * gaps["negativePct"] + 0.2 * pain + 10 * (passed == 4)))
         why = []
         if a["daysSinceUpdate"] > 365: why.append(f"no update in {a['daysSinceUpdate']} days")
         if 0 < a["rating"] < 4.3: why.append(f"rated {a['rating']}")
@@ -429,7 +437,7 @@ def build(today):
         if a["ratings"] < 5000: why.append(f"only {a['ratings']:,} ratings to beat")
         if a["rankWoW"] and a["rankWoW"] < 0: why.append(f"down {-a['rankWoW']} ranks this week")
         if gaps["negativePct"] >= 30: why.append(f"{gaps['negativePct']}% of recent reviews are 1–3★")
-        briefs.append({**a, "priority": priority, "why": why, "gaps": gaps, "prices": pr,
+        briefs.append({**a, "priority": priority, "gates": gates, "gatesPassed": passed, "confidence": confidence, "why": why, "gaps": gaps, "prices": pr,
                        "impliedPayers": payers, "keywords": [{"keyword": k["keyword"], "difficulty": k["difficulty"], "score": k["score"]} for k in top_kw]})
     briefs.sort(key=lambda b: -b["priority"])
 
