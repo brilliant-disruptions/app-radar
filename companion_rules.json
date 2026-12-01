@@ -1,0 +1,36 @@
+{
+  "_help": "Apps matching any pattern (regex, lowercase, matched against name + seller + description) are dropped as companion apps. Add an app id to exclude_ids to always drop it, or to include_ids to always keep it.",
+  "patterns": {
+    "companion / existing account": [
+      "\\bcompanion app\\b",
+      "\\bexisting (customer|member|subscriber|account)s?\\b",
+      "\\brequires? (an? )?(active |valid )?(account|subscription|membership) (with|from|to)\\b",
+      "\\b(log|sign) ?in with your \\w+( \\w+)? (account|credentials|id)\\b",
+      "\\bfor (our )?(members|customers|employees|drivers|patients|students|policyholders|cardholders)\\b",
+      "\\bprovider (login|sign[- ]in)|\\bcable (or satellite )?provider\\b|\\btv provider\\b"
+    ],
+    "fleet / trucking / workforce": [
+      "\\beld\\b", "\\bfleet\\b", "\\bhours of service\\b", "\\bdispatch(er)?s?\\b.*\\bdrivers?\\b",
+      "\\bweigh station\\b", "\\bbypass\\b.*\\btruck", "\\bworkforce\\b", "\\btimesheet\\b.*\\bemployer\\b"
+    ],
+    "bank / insurer / utility / carrier": [
+      "\\bmember fdic\\b", "\\bcredit union\\b", "\\bpolicy ?holders?\\b", "\\bpay your (bill|electric|gas|water)\\b",
+      "\\b(wireless|mobile) carrier\\b", "\\bmanage your (plan|account|policy|bill)\\b"
+    ],
+    "brand loyalty / store chain": [
+      "\\border ahead\\b", "\\brewards? members?\\b", "\\bin[- ]store\\b.*\\b(pickup|pick up)\\b",
+      "\\bloyalty (program|card)\\b", "\\bour (stores|restaurants|locations|hotels)\\b"
+    ],
+    "institution portal": [
+      "\\bpatient portal\\b", "\\bhealth system\\b", "\\bmychart\\b", "\\byour (school|district|employer|university)\\b",
+      "\\bstudent portal\\b", "\\bgovernment\\b|\\bdepartment of\\b|\\bstate of\\b"
+    ],
+    "single-brand device controller": [
+      "\\bpair (your|with) (the )?\\w+ (device|camera|scale|band|watch|ring|tracker|vehicle)\\b",
+      "\\bconnect(ed)? (to )?your \\w+ (car|vehicle|thermostat|camera|doorbell|router)\\b",
+      "\\brequires? (a|the) \\w+ (device|hardware|camera|scale|ring|band)\\b"
+    ]
+  },
+  "exclude_ids": {},
+  "include_ids": {}
+}

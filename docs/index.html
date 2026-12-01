@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>App Opportunity Radar</title>
+<style>
+:root{
+  --bg:#f6f4ee;--panel:#fffdf8;--ink:#1d1c1a;--muted:#6f6b63;--faint:#9a958b;--line:#e7e2d6;
+  --accent:#c4552f;--accent-soft:#f6e3da;--good:#2e7a4f;--good-soft:#dff0e5;--bad:#b5402c;--bad-soft:#f7e1dc;
+  --warn:#9a6512;--warn-soft:#f6ead2;--chip:#efebe1;
+  --serif:"Iowan Old Style","Palatino Linotype",Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#171614;--panel:#211f1c;--ink:#efebe3;--muted:#aaa499;--faint:#7c776e;--line:#34312c;
+  --accent:#e9875f;--accent-soft:#3a271f;--good:#74c795;--good-soft:#1d3125;--bad:#ef8a75;--bad-soft:#3a221d;--warn:#e3b260;--warn-soft:#352a17;--chip:#2c2a26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+main{max-width:1180px;margin:0 auto;padding:36px 20px 80px}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font:400 clamp(34px,6vw,54px)/1.05 var(--serif);margin:8px 0 12px;letter-spacing:-.01em}
+h2{font:400 28px/1.15 var(--serif);margin:0 0 6px}
+h3{font:600 18px/1.25 var(--sans);margin:0}
+.lede{font:400 19px/1.45 var(--serif);color:var(--muted);max-width:760px;margin:0}
+.lede b{color:var(--ink);font-weight:600}
+.meta{font-size:12px;color:var(--faint);margin-top:14px}
+section{margin-top:56px}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.sec-sub{color:var(--muted);font-size:14px;max-width:640px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:28px}
+.stat{background:var(--panel);padding:18px 20px}
+.stat .v{font:400 34px/1.1 var(--serif);font-variant-numeric:tabular-nums}
+.stat .l{font-size:12px;color:var(--muted);margin-top:4px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:6px}
+.real{background:var(--good-soft);color:var(--good)}.est{background:var(--warn-soft);color:var(--warn)}
+.chip{display:inline-block;background:var(--chip);border-radius:999px;padding:3px 10px;font-size:12.5px;margin:0 6px 6px 0}
+.up{color:var(--good)}.down{color:var(--bad)}.muted{color:var(--muted)}.faint{color:var(--faint)}
+/* shortlist */
+.short{display:flex;flex-direction:column}
+.srow{display:grid;grid-template-columns:34px 1fr 140px 110px;gap:14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.srow:hover{background:var(--chip)}
+.srow .n{font:400 22px var(--serif);color:var(--faint)}
+.srow .name{font-weight:600}.srow .cat{font-size:12.5px;color:var(--muted)}
+.bar{height:8px;background:var(--chip);border-radius:6px;overflow:hidden}.bar>i{display:block;height:100%;background:var(--accent);border-radius:6px}
+.srow .pr{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:640px){.srow{grid-template-columns:28px 1fr 80px}.srow .pr{display:none}}
+/* briefs */
+.briefs{display:flex;flex-direction:column;gap:22px}
+.brief{padding:0;overflow:hidden}
+.bhead{padding:22px 24px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.bhead .rank{font:400 15px var(--serif);color:var(--accent)}
+.bhead .title{font:400 26px/1.2 var(--serif);margin:2px 0}
+.prio{text-align:right}.prio .v{font:400 40px/1 var(--serif);color:var(--accent)}.prio .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.bgrid{display:grid;grid-template-columns:1.05fr 1fr;}
+@media (max-width:820px){.bgrid{grid-template-columns:1fr}}
+.bcol{padding:20px 24px}.bcol+.bcol{border-left:1px solid var(--line)}
+@media (max-width:820px){.bcol+.bcol{border-left:0;border-top:1px solid var(--line)}}
+.blk{margin-bottom:20px}.blk:last-child{margin-bottom:0}
+.blk-t{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.prize{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.prize .v{font:400 22px/1.15 var(--serif);font-variant-numeric:tabular-nums}.prize .l{font-size:12px;color:var(--muted)}
+.why li{margin-bottom:4px}.why{margin:0;padding-left:18px}
+.theme{margin-bottom:12px}
+.theme .top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px}.theme .top b{font-weight:600}
+.theme .bar>i{background:var(--bad)}
+.quote{font:italic 400 14.5px/1.45 var(--serif);color:var(--muted);border-left:2px solid var(--line);padding-left:10px;margin:8px 0 0}
+.wedge{background:var(--accent-soft);border-radius:12px;padding:14px 16px}
+.wedge ol{margin:0;padding-left:20px}.wedge li{margin:3px 0}
+/* tables */
+.tw{overflow:auto;max-height:560px;border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:var(--panel);text-align:left;color:var(--muted);font-weight:600;font-size:12px;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.r{text-align:right}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{font:inherit;font-size:13px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+details{color:var(--muted);font-size:13px}details summary{cursor:pointer;color:var(--ink)}
+.empty{color:var(--muted);padding:24px;text-align:center}
+footer{margin-top:64px;color:var(--faint);font-size:12px}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">App Opportunity Radar · US App Store</div>
+  <h1>Where to build next</h1>
+  <p class="lede" id="lede">Loading today's data…</p>
+  <div class="meta" id="meta"></div>
+
+  <div class="stats">
+    <div class="stat"><div class="v" id="sApps">—</div><div class="l">Grossing apps tracked (companion apps removed)</div></div>
+    <div class="stat"><div class="v" id="sBriefs">—</div><div class="l">Opportunity briefs with review evidence</div></div>
+    <div class="stat"><div class="v" id="sNew">—</div><div class="l">New top‑grossing entrants this week</div></div>
+    <div class="stat"><div class="v" id="sSteady">—</div><div class="l">Steady keywords (seen 20+ of 28 days)</div></div>
+  </div>
+
+  <section id="shortlist">
+    <div class="sec-head"><div><h2>The shortlist</h2><div class="sec-sub">Ranked by priority: how beatable the incumbent is, how unhappy its users are, and how much the category earns. Tap one to jump to its brief.</div></div></div>
+    <div class="card short" id="short"></div>
+  </section>
+
+  <section id="briefs-sec">
+    <div class="sec-head"><div><h2>Opportunity briefs</h2><div class="sec-sub"><span class="badge real">Real</span> chart ranks, ratings, prices and reviews pulled from Apple. <span class="badge est">Est.</span> revenue and downloads are modeled; treat them as ranges.</div></div>
+      <select id="catPick" aria-label="Filter briefs by category"><option value="">All categories</option></select></div>
+    <div class="briefs" id="briefs"></div>
+  </section>
+
+  <section id="market">
+    <div class="sec-head"><div><h2>Market map</h2><div class="sec-sub">Room to enter by category, with day‑over‑day and week‑over‑week change. Churn = new apps in the top 100 vs a week ago.</div></div></div>
+    <div class="card"><div class="tw"><table id="cats"></table></div></div>
+  </section>
+
+  <section id="movers">
+    <div class="sec-head"><div><h2>Movers</h2><div class="sec-sub">Momentum shows demand shifting before it's obvious.</div></div>
+      <div class="tabs" role="tablist" id="moverTabs"></div></div>
+    <div class="card"><div class="tw"><table id="moverTable"></table></div></div>
+  </section>
+
+  <section id="keywords">
+    <div class="sec-head"><div><h2>Keyword openings</h2><div class="sec-sub">Terms that money‑making apps put in their titles, scored against how strong today's top‑10 search results are. Lower difficulty + more grossing apps using it = better.</div></div></div>
+    <div class="card"><div class="tw"><table id="kws"></table></div></div>
+  </section>
+
+  <section id="health">
+    <details>
+      <summary>Run health, excluded companion apps and method</summary>
+      <p>Each daily run makes at most 150 requests to Apple, one at a time, ≥5 seconds apart, and stops at the first sign of throttling. Revenue is modeled from top‑grossing rank ($2.5M × rank^‑1.05, ×0.4 in mid‑size categories, shown 0.5×–2×). Downloads/day = new ratings per day ÷ 1–3%. "Implied payers" = modeled monthly revenue ÷ the app's real cheapest monthly‑equivalent subscription price. Review themes come from the 200 most recent reviews, refreshed weekly.</p>
+      <div class="tw"><table id="runs"></table></div>
+      <div class="tw" style="margin-top:12px"><table id="excl"></table></div>
+    </details>
+  </section>
+  <footer id="foot"></footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (v == null || v === false) continue; if (k === 'class') el.className = v; else if (k === 'style') el.style.cssText = v; else if (k.startsWith('on')) el[k] = v; else el.setAttribute(k, v); }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c instanceof Node ? c : String(c));
+  return el;
+}
+const fmt = n => n == null ? '—' : Number(n).toLocaleString('en-US');
+const money = v => v == null ? '—' : v >= 1e6 ? '$' + (v / 1e6).toFixed(1).replace(/\.0$/, '') + 'M' : v >= 1e3 ? '$' + Math.round(v / 1e3) + 'K' : '$' + Math.round(v);
+const usd = v => v == null ? null : '$' + v.toFixed(2);
+const delta = (v, invert) => { if (v == null) return h('span', {class: 'faint'}, '—'); const g = invert ? v < 0 : v > 0; return h('span', {class: v === 0 ? 'muted' : g ? 'up' : 'down'}, (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '') + Math.abs(v)); };
+let D, CAT = '';
+
+function spark(series) {
+  const NS = 'http://www.w3.org/2000/svg', w = 96, ht = 24, svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', w); svg.setAttribute('height', ht); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Room score trend');
+  if (!series || series.length < 2) return svg;
+  const v = series.map(s => s.room), lo = Math.min(...v), hi = Math.max(...v);
+  const pl = document.createElementNS(NS, 'polyline');
+  pl.setAttribute('points', v.map((y, i) => `${1 + i * (w - 2) / (v.length - 1)},${ht - 3 - (y - lo) / ((hi - lo) || 1) * (ht - 6)}`).join(' '));
+  pl.setAttribute('fill', 'none'); pl.setAttribute('stroke', 'var(--accent)'); pl.setAttribute('stroke-width', '1.6'); pl.setAttribute('stroke-linejoin', 'round');
+  svg.append(pl); return svg;
+}
+
+function table(el, cols, rows, emptyMsg) {
+  el.replaceChildren();
+  const tr = el.createTHead().insertRow();
+  cols.forEach((c, i) => tr.append(h('th', {class: c.r ? 'r' : null, onclick: () => { const dir = el._s === i ? -1 : 1; el._s = dir === 1 ? i : null; rows.sort((a, b) => { const x = c.v(a), y = c.v(b); if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * (c.r ? -dir : dir); }); table(el, cols, rows, emptyMsg); }}, c.h)));
+  const tb = el.createTBody();
+  if (!rows.length) { const td = tb.insertRow().insertCell(); td.colSpan = cols.length; td.className = 'empty'; td.textContent = emptyMsg || 'Nothing yet — this fills in as daily snapshots accumulate.'; return; }
+  for (const r of rows) { const row = tb.insertRow(); for (const c of cols) { const td = row.insertCell(); if (c.r) td.className = 'r'; const o = c.f ? c.f(r) : c.v(r); td.append(o instanceof Node ? o : (o ?? '—')); } }
+}
+
+function brief(b, i) {
+  const p = b.prices || {}, g = b.gaps;
+  const subTxt = [p.weekly && usd(p.weekly) + '/wk', p.monthly && usd(p.monthly) + '/mo', p.yearly && usd(p.yearly) + '/yr', p.lifetime && usd(p.lifetime) + ' lifetime'].filter(Boolean).join(' · ')
+    || (p.min != null ? `${usd(p.min)}–${usd(p.max)} in‑app` : (b.price > 0 ? usd(b.price) + ' upfront' : 'Not captured yet'));
+  const wedges = [...new Set(g.themes.slice(0, 3).map(t => t.wedge))];
+  return h('article', {class: 'card brief', id: 'b' + b.id},
+    h('div', {class: 'bhead'},
+      h('div', {},
+        h('div', {class: 'rank'}, `#${i + 1} opportunity`),
+        h('div', {class: 'title'}, b.app),
+        h('div', {class: 'muted', style: 'font-size:13.5px'}, `${b.category} · #${b.rank} top‑grossing `, delta(b.rankWoW), b.rankWoW != null ? ' this week' : '', b.freeRank ? ` · #${b.freeRank} top free` : '', ` · ★ ${b.rating} from ${fmt(b.ratings)} ratings`)),
+      h('div', {class: 'prio'}, h('div', {class: 'v'}, b.priority), h('div', {class: 'l'}, 'Priority'))),
+    h('div', {class: 'bgrid'},
+      h('div', {class: 'bcol'},
+        h('div', {class: 'blk'}, h('div', {class: 'blk-t'}, 'The prize'),
+          h('div', {class: 'prize'},
+            h('div', {}, h('div', {class: 'v'}, `${money(b.mrrLow)}–${money(b.mrrHigh)}`), h('div', {class: 'l'}, 'Monthly revenue ', h('span', {class: 'badge est'}, 'est.'))),
+            h('div', {}, h('div', {class: 'v', style: 'font-size:17px'}, subTxt), h('div', {class: 'l'}, 'Pricing ', h('span', {class: 'badge real'}, 'real'))),
+            h('div', {}, h('div', {class: 'v'}, b.dlPerDayLow != null ? `${fmt(b.dlPerDayLow)}–${fmt(b.dlPerDayHigh)}` : '—'), h('div', {class: 'l'}, 'Downloads/day ', h('span', {class: 'badge est'}, 'est.'))),
+            h('div', {}, h('div', {class: 'v'}, b.impliedPayers ? '~' + fmt(b.impliedPayers) : '—'), h('div', {class: 'l'}, 'Implied paying users ', h('span', {class: 'badge est'}, 'est.'))))),
+        h('div', {class: 'blk'}, h('div', {class: 'blk-t'}, 'Why now'), b.why.length ? h('ul', {class: 'why'}, b.why.map(w => h('li', {}, w))) : h('div', {class: 'muted'}, 'Steady incumbent; the opening is in the review gaps.')),
+        h('div', {class: 'blk'}, h('div', {class: 'blk-t'}, 'Your wedge'), h('div', {class: 'wedge'}, h('ol', {}, wedges.map(w => h('li', {}, w))))),
+        b.keywords.length ? h('div', {class: 'blk'}, h('div', {class: 'blk-t'}, 'Keywords to target'), b.keywords.map(k => h('span', {class: 'chip'}, `${k.keyword} · diff ${k.difficulty}`))) : null),
+      h('div', {class: 'bcol'},
+        h('div', {class: 'blk'}, h('div', {class: 'blk-t'}, 'What users hate ', h('span', {class: 'badge real'}, `${g.negative} of ${g.sampled} recent reviews are 1–3★`)),
+          g.themes.length ? g.themes.map(t => h('div', {class: 'theme'},
+            h('div', {class: 'top'}, h('b', {}, t.theme), h('span', {class: 'muted'}, `${t.share}% of complaints`)),
+            h('div', {class: 'bar'}, h('i', {style: `width:${Math.max(4, t.share)}%`})),
+            t.quotes.slice(0, 1).map(q => h('p', {class: 'quote'}, `“${q.text}” — ${q.rating}★`)))) : h('div', {class: 'muted'}, 'Complaints don\'t cluster into a clear theme yet.')),
+        h('div', {class: 'faint', style: 'font-size:12px'}, `Reviews pulled ${g.fetched}` + (g.recentAvg ? ` · last‑30‑day average ★ ${g.recentAvg}` : '')))));
+}
+
+function renderBriefs() {
+  const list = D.briefs.filter(b => !CAT || b.category === CAT);
+  $('briefs').replaceChildren(...(list.length ? list.map(brief) : [h('div', {class: 'card empty'}, 'No briefs for this category yet. Reviews are collected for 8 new targets each day.')]));
+}
+
+const moverDefs = {
+  'Climbers': {rows: () => D.climbers, cols: [{h: 'App', v: a => a.app}, {h: 'Category', v: a => a.category}, {h: 'Rank', r: 1, v: a => a.rank}, {h: 'Day', r: 1, v: a => a.rankDoD, f: a => delta(a.rankDoD)}, {h: 'Week', r: 1, v: a => a.rankWoW, f: a => delta(a.rankWoW)}, {h: 'Rating', r: 1, v: a => a.rating}]},
+  'Fastest growing': {rows: () => D.fastestGrowing, cols: [{h: 'App', v: a => a.app}, {h: 'Category', v: a => a.category}, {h: 'Rank', r: 1, v: a => a.rank}, {h: 'New ratings/day', r: 1, v: a => a.ratingsPerDay7, f: a => fmt(a.ratingsPerDay7)}, {h: 'Est. downloads/day', r: 1, v: a => a.dlPerDayLow, f: a => a.dlPerDayLow != null ? `${fmt(a.dlPerDayLow)}–${fmt(a.dlPerDayHigh)}` : '—'}]},
+  'New entrants': {rows: () => D.newEntrants, cols: [{h: 'App', v: a => a.app}, {h: 'Category', v: a => a.category}, {h: 'Rank', r: 1, v: a => a.rank}, {h: 'Rating', r: 1, v: a => a.rating}, {h: 'Ratings', r: 1, v: a => a.ratings, f: a => fmt(a.ratings)}, {h: 'Seller', v: a => a.seller}]},
+};
+function showMover(name) {
+  [...$('moverTabs').children].forEach(t => t.setAttribute('aria-selected', t.textContent === name));
+  const d = moverDefs[name]; table($('moverTable'), d.cols, d.rows().slice(), 'Appears after 7 daily snapshots.');
+}
+
+fetch('data.json', {cache: 'no-store'}).then(r => r.json()).then(d => {
+  D = d;
+  const top = d.briefs[0];
+  $('lede').replaceChildren(...(top ? ['Today\'s best opening is ', h('b', {}, top.app), ` in ${top.category}: ` + (top.why[0] || 'a beatable incumbent') + (top.gaps.themes[0] ? `, and ${top.gaps.themes[0].share}% of its complaints are about “${top.gaps.themes[0].theme.toLowerCase()}”.` : '.')] : ['Briefs appear once the first reviews are collected (8 apps a day).']));
+  $('meta').textContent = `Updated ${d.generated} · compared with ${d.comparedDay || '—'} (day) and ${d.comparedWeek || '—'} (week) · ${d.snapshots} daily snapshots`;
+  $('sApps').textContent = fmt(d.apps.length); $('sBriefs').textContent = fmt(d.briefs.length);
+  $('sNew').textContent = d.comparedWeek ? fmt(d.newEntrants.length) : '—'; $('sSteady').textContent = fmt(d.keywords.filter(k => k.steady).length);
+
+  const maxP = Math.max(1, ...d.briefs.map(b => b.priority));
+  $('short').replaceChildren(...(d.briefs.length ? d.briefs.slice(0, 10).map((b, i) => h('div', {class: 'srow', onclick: () => $('b' + b.id).scrollIntoView({behavior: 'smooth'})},
+    h('div', {class: 'n'}, i + 1), h('div', {}, h('div', {class: 'name'}, b.app), h('div', {class: 'cat'}, `${b.category} · ${b.gaps.themes[0] ? b.gaps.themes[0].theme : 'review gaps'}`)),
+    h('div', {class: 'pr'}, `${money(b.mrrLow)}–${money(b.mrrHigh)}/mo`), h('div', {}, h('div', {class: 'bar'}, h('i', {style: `width:${100 * b.priority / maxP}%`}))))) : [h('div', {class: 'empty'}, 'The shortlist fills in after the first daily runs collect reviews.')]));
+
+  [...new Set(d.briefs.map(b => b.category))].sort().forEach(c => $('catPick').add(new Option(c, c)));
+  $('catPick').onchange = e => { CAT = e.target.value; renderBriefs(); };
+  renderBriefs();
+
+  table($('cats'), [{h: 'Category', v: c => c.category}, {h: 'Room', r: 1, v: c => c.room}, {h: 'Day', r: 1, v: c => c.roomDoD, f: c => delta(c.roomDoD)}, {h: 'Week', r: 1, v: c => c.roomWoW, f: c => delta(c.roomWoW)}, {h: 'Trend', v: c => c.room, f: c => spark(c.series)}, {h: 'Churn (wk)', r: 1, v: c => c.churnWoW}, {h: 'Est. MRR @ #20', r: 1, v: c => c.mrrAt20, f: c => money(c.mrrAt20)}, {h: 'Top‑50 under 5k ratings', r: 1, v: c => c.beatablePct, f: c => c.beatablePct + '%'}, {h: 'Top‑3 share', r: 1, v: c => c.top3SharePct, f: c => c.top3SharePct + '%'}, {h: 'Rated <4.3', r: 1, v: c => c.lowRatedPct, f: c => c.lowRatedPct + '%'}], d.categories.slice());
+
+  Object.keys(moverDefs).forEach(n => $('moverTabs').append(h('button', {class: 'tab', role: 'tab', onclick: () => showMover(n)}, n)));
+  showMover('Climbers');
+
+  table($('kws'), [{h: 'Score', r: 1, v: k => k.score}, {h: 'Keyword', v: k => k.keyword}, {h: 'Category', v: k => k.category}, {h: 'Steady', v: k => k.daysSeen28, f: k => h('span', {class: 'chip', style: 'margin:0'}, k.steady ? 'steady' : `${k.daysSeen28}/28 days`)}, {h: 'Grossing apps using', r: 1, v: k => k.appsUsing}, {h: 'Difficulty', r: 1, v: k => k.difficulty}, {h: 'Change', r: 1, v: k => k.difficultyChange, f: k => delta(k.difficultyChange, true)}, {h: '#1 search result', v: k => k.topResult}], d.keywords.filter(k => k.score != null));
+  table($('runs'), [{h: 'Date', v: r => r.date}, {h: 'Requests', r: 1, v: r => r.requests}, {h: 'Apps', r: 1, v: r => r.apps}, {h: 'Companions dropped', r: 1, v: r => r.excluded}, {h: 'Keywords', r: 1, v: r => r.keywordsScored}, {h: 'Price pages', r: 1, v: r => r.pricePages}, {h: 'Review sets', r: 1, v: r => r.reviewApps}, {h: 'Throttled?', v: r => r.stopped || 'no'}], d.runs.slice().reverse());
+  table($('excl'), [{h: 'Excluded companion app', v: a => a.name}, {h: 'Category', v: a => a.category}, {h: 'Reason', v: a => a.reason}], d.excluded.slice(), 'No companion apps excluded today.');
+  $('foot').textContent = 'Data: Apple top‑grossing and top‑free charts, iTunes Lookup and Search, App Store product pages and customer reviews. Built daily by GitHub Actions.';
+}).catch(() => { $('lede').textContent = 'No data yet — the first daily run hasn\'t finished. Run “Daily radar” from the Actions tab to start.'; });
+</script>
+</body>
+</html>
