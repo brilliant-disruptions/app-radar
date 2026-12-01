@@ -2,6 +2,31 @@
  "_help": "Each concept is a job-to-be-done. An app joins the FIRST concept whose 'match' regex hits its title (lowercase). effort: 1 simple on-device utility \u2026 5 regulated or needs licensed content/data. flags explain heavy effort. Add concepts as new ones appear in 'unclustered' on the dashboard.",
  "concepts": [
   {
+   "id": "car-diagnostics",
+   "name": "Car diagnostics & maintenance",
+   "match": "obd|car (diagnos|scanner|maintenance)|check engine|vin decod|fixd",
+   "effort": 3,
+   "flags": [
+    "hardware adapters"
+   ]
+  },
+  {
+   "id": "police-scanner",
+   "name": "Police & radio scanners",
+   "match": "police scanner|scanner radio|radio scanner|broadcastify",
+   "effort": 2,
+   "flags": []
+  },
+  {
+   "id": "cloud-storage",
+   "name": "Cloud storage & backup",
+   "match": "cloud storage|dropbox|google one|\\bmega\\b|icloud|backup",
+   "effort": 4,
+   "flags": [
+    "storage infrastructure"
+   ]
+  },
+  {
    "id": "flight-tracker",
    "name": "Flight tracking & travel alerts",
    "match": "flight|airport|plane|flightradar|airline",
@@ -368,7 +393,7 @@
   {
    "id": "scanner-pdf",
    "name": "Document scanner & PDF",
-   "match": "pdf|scanner|scan|document|fax|e-?sign|sign documents",
+   "match": "pdf|scanner|\\bscan\\b|scan (doc|pdf|receipt)|document scan|\\bfax\\b|\\be-?sign\\b|sign documents|docusign",
    "effort": 1,
    "flags": []
   },
@@ -389,7 +414,7 @@
   {
    "id": "fiction-reading",
    "name": "Novels, stories, manga & comics",
-   "match": "novel|stories|story|manga|comic|webtoon|book|read|fanfic|romance",
+   "match": "novel|stories|\\bstory\\b|manga|comic|webtoon|\\bbooks?\\b|\\bread\\b|reading|fanfic|romance|audiobook",
    "effort": 5,
    "flags": [
     "licensed content"
