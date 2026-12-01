@@ -88,7 +88,7 @@ def review_gaps(app_id):
             counts[th] = counts.get(th, 0) + 1
             q = re.sub(r"\s+", " ", r["body"]).strip()
             qs = quotes.setdefault(th, [])
-            if 25 <= len(q) and len(qs) < 2 and all(x["text"][:60] != q[:60] for x in qs):
+            if 25 <= len(q) and len(qs) < 4 and all(x["text"][:60] != q[:60] for x in qs):
                 qs.append({"text": (q[:160] + "…") if len(q) > 160 else q, "rating": r["rating"]})
     themes = sorted(({"theme": k, "count": v, "share": round(100 * v / max(1, len(neg))),
                       "wedge": THEMES[k][1], "quotes": quotes.get(k, [])} for k, v in counts.items()),
@@ -108,6 +108,16 @@ def parse_iaps(page):
     """Pull 'name  $x.xx' pairs from the In‑App Purchases section of an App Store product page."""
     if not page:
         return []
+    # Current apps.apple.com layout: <div class="text-pair ..."><span>Name</span> <span>$9.99</span></div>
+    pairs = re.findall(r'class="text-pair[^"]*"[^>]*>\s*<span>([^<]{1,80})</span>\s*<span>\$\s?(\d{1,4}(?:,\d{3})*\.\d{2})</span>', page)
+    if pairs:
+        out, seen = [], set()
+        for name, price in pairs:
+            name = html.unescape(name).strip()
+            if (name, price) not in seen:
+                seen.add((name, price))
+                out.append({"name": name, "price": float(price.replace(",", ""))})
+        return out[:10]
     i = page.find("In-App Purchase")
     if i < 0:
         i = page.find("In‑App Purchase")
@@ -138,10 +148,13 @@ def summarize_prices(iaps):
     if not iaps:
         return {}
     def pick(words):
-        c = [x["price"] for x in iaps if any(w in x["name"].lower() for w in words)]
-        return min(c) if c else None
-    monthly = pick(["month", "monthly", "1 mo", "mo."])
-    yearly = pick(["year", "annual", "yearly", "12 mo"])
+        c = sorted(x["price"] for x in iaps if any(w in x["name"].lower() for w in words))
+        return c[len(c) // 2] if c else None   # upper median: skips cheap add-ons like "ad-free for 1 year"
+    multi = re.compile(r"\b([2-9]|1[0-9])\s*-?\s*(months?|mo)\b")
+    monthly_items = [x for x in iaps if re.search(r"month|\bmo\b", x["name"].lower()) and not multi.search(x["name"].lower())]
+    mi = sorted(x["price"] for x in monthly_items)
+    monthly = mi[len(mi) // 2] if mi else None
+    yearly = pick(["year", "annual", "yearly", "12 mo", "12-mo", "12 month"])
     weekly = pick(["week", "weekly"])
     lifetime = pick(["lifetime", "forever", "one-time", "unlock"])
     ps = [x["price"] for x in iaps]
