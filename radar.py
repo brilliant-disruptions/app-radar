@@ -10,7 +10,7 @@ Standard library only. Designed to run once a day (GitHub Actions or cron).
 """
 import csv, datetime as dt, gzip, json, math, os, random, re, sys, time, urllib.parse, urllib.request
 from pathlib import Path
-import enrich
+import enrich, concepts
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
@@ -19,6 +19,10 @@ KW_STATE = DATA / "keywords_state.json"
 RUN_LOG = DATA / "run_log.json"
 DOCS = ROOT / "docs"
 RULES = ROOT / "companion_rules.json"
+INTL = DATA / "intl"
+OVERRIDES = DATA / "revenue_overrides.json"     # optional {app_id: monthly_revenue_usd}, e.g. from an Appfigures export
+CONCEPT_HISTORY = DATA / "concept_history.json"
+AI_LABELS = DATA / "ai_labels"
 
 COUNTRY = "us"
 CATEGORIES = {
@@ -33,7 +37,7 @@ LARGE = {"Health & Fitness", "Productivity", "Photo & Video", "Education", "Ente
          "Social Networking", "Lifestyle", "Music", "Utilities"}
 
 # ---- Rate-limit policy (protects the runner's IP) ----
-MAX_REQUESTS = int(os.environ.get("RADAR_MAX_REQUESTS", 150))  # per run: 22 grossing + 22 free + 22 lookups + keywords + pages + reviews
+MAX_REQUESTS = int(os.environ.get("RADAR_MAX_REQUESTS", 160))  # per run: 66 US charts/lookups + 22 intl (one country/day) + keywords + pages + reviews
 PRICE_PAGES_PER_DAY = int(os.environ.get("RADAR_PRICE_PAGES_PER_DAY", 15))
 REVIEW_APPS_PER_DAY = int(os.environ.get("RADAR_REVIEW_APPS_PER_DAY", 8))
 REVIEW_PAGES = 4            # 50 reviews per page
@@ -150,6 +154,7 @@ def collect(today, fetcher):
                 "price": float(x.get("price") or 0),
                 "freeRank": free_rank.get(aid, ""),
                 "desc": (x.get("description") or "").replace("\n", " "),
+                "desc160": (x.get("description") or "").replace("\n", " ")[:160],
             }
             reason = companion_reason(app, rules)
             app["companion"] = reason or ""
@@ -161,7 +166,7 @@ def collect(today, fetcher):
 
 def write_daily(today, rows):
     DAILY.mkdir(parents=True, exist_ok=True)
-    cols = ["date", "category", "rank", "id", "name", "seller", "rating", "ratings", "updated", "released", "price", "freeRank", "companion"]
+    cols = ["date", "category", "rank", "id", "name", "seller", "rating", "ratings", "updated", "released", "price", "freeRank", "companion", "desc160"]
     with gzip.open(DAILY / f"{today}.csv.gz", "wt", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
@@ -248,15 +253,77 @@ def score_keywords(today, rows, fetcher, log):
     return state
 
 
+# ---------------- international charts (one country per day) ----------------
+def collect_intl(today, fetcher, log):
+    cc = concepts.COUNTRIES[dt.date.fromisoformat(today).toordinal() % len(concepts.COUNTRIES)]
+    out = {"date": today, "charts": {}}
+    try:
+        for gid, cat in CATEGORIES.items():
+            feed = fetcher.get_json(f"/{cc}/rss/topgrossingapplications/limit=100/genre={gid}/json")
+            entries = (feed.get("feed") or {}).get("entry") or []
+            if isinstance(entries, dict):
+                entries = [entries]
+            out["charts"][cat] = [e["id"]["attributes"]["im:id"] for e in entries]
+    except RateLimited as e:
+        log["stopped"] = str(e)
+        return
+    INTL.mkdir(parents=True, exist_ok=True)
+    (INTL / f"{cc}.json").write_text(json.dumps(out, separators=(",", ":")))
+    log["intl"] = cc
+
+
+def load_intl():
+    out = {}
+    for cc in concepts.COUNTRIES:
+        p = INTL / f"{cc}.json"
+        if p.exists():
+            d = json.loads(p.read_text())
+            out[cc] = {int(i) for ids in d["charts"].values() for i in ids}
+    return out
+
+
 # ---------------- enrichment (prices + reviews) ----------------
-def candidate_targets(rows, today):
+def scored_apps(rows, today):
+    """Rows -> app dicts used by concept scoring (non-companion only)."""
     today_d = dt.date.fromisoformat(today)
-    c = [a for a in rows if not a["companion"] and 4 <= a["rank"] <= 60]
-    return sorted(c, key=lambda a: -app_score(a, today_d)[1])
+    overrides = json.loads(OVERRIDES.read_text()) if OVERRIDES.exists() else {}
+    out = []
+    for a in rows:
+        if a["companion"]:
+            continue
+        days, score = app_score(a, today_d)
+        lo, mid, hi = mrr(a["category"], a["rank"])
+        src = "model"
+        if str(a["id"]) in overrides:
+            mid = float(overrides[str(a["id"])]); lo, hi, src = mid * 0.8, mid * 1.2, "override"
+        out.append({"id": a["id"], "category": a["category"], "app": a["name"], "grossingRank": a["rank"],
+                    "freeRank": a.get("freeRank"), "rating": a["rating"], "ratingCount": a["ratings"],
+                    "daysSinceUpdate": days, "released": a.get("released") or None, "desc": a.get("desc") or a.get("desc160", ""),
+                    "estMrrLow": lo, "estMrrMid": mid, "estMrrHigh": hi, "oppScore": score, "revenueSource": src})
+    return out
+
+
+def candidate_targets(rows, today):
+    """Weak members of the highest-EV concepts first, then the best app-level targets."""
+    today_d = dt.date.fromisoformat(today)
+    sa = scored_apps(rows, today)
+    gaps = {a["id"]: enrich.review_gaps(a["id"]) for a in sa}
+    crow, members, _ = concepts.score_concepts(sa, today, gaps_by_id={k: v for k, v in gaps.items() if v})
+    by_id = {a["id"]: a for a in rows}
+    order = []
+    for c in crow[:20]:
+        ms = sorted([m for m in members if m["concept"] == c["concept"] and m["weak"]], key=lambda m: -m["estMrrMid"])[:3]
+        order += [by_id[m["id"]] for m in ms if m["id"] in by_id]
+    rest = sorted([a for a in rows if not a["companion"] and 4 <= a["rank"] <= 60], key=lambda a: -app_score(a, today_d)[1])
+    seen, out = set(), []
+    for a in order + rest:
+        if a["id"] not in seen:
+            seen.add(a["id"]); out.append(a)
+    return out
 
 
 def enrich_targets(today, rows, fetcher, log):
-    cands = candidate_targets(rows, today)[:40]
+    cands = candidate_targets(rows, today)[:60]
     prices = enrich.load_prices()
     log["pricePages"] = log["reviewApps"] = 0
     try:
@@ -278,6 +345,52 @@ def enrich_targets(today, rows, fetcher, log):
             log["reviewApps"] += 1
     except RateLimited as e:
         log["stopped"] = str(e)
+
+
+# ---------------- optional: Claude labels pooled reviews for the top concepts ----------------
+def ai_labels_for(concept_id):
+    p = AI_LABELS / f"{concept_id}.json"
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def ai_label_concepts(today, crow, reviews_by_id, members, top_n=8):
+    """If ANTHROPIC_API_KEY is set, ask Claude to summarize complaints and feature requests per concept (weekly cache)."""
+    key = os.environ.get("ANTHROPIC_API_KEY")
+    if not key:
+        return 0
+    AI_LABELS.mkdir(parents=True, exist_ok=True)
+    done = 0
+    for r in crow[:top_n]:
+        old = ai_labels_for(r["concept"])
+        if old and not enrich.needs_refresh(old["date"], today, 7):
+            continue
+        texts = []
+        for m in members:
+            if m["concept"] != r["concept"]:
+                continue
+            for rv in reviews_by_id.get(m["id"], []):
+                if rv["rating"] <= 3 and len(texts) < 150:
+                    texts.append(f"[{m['app']}, {rv['rating']}★] {rv['title']}: {rv['body'][:400]}")
+        if len(texts) < 10:
+            continue
+        prompt = ("These are recent 1–3 star App Store reviews of apps that do the same job: " + r["name"] +
+                  ". Return only JSON with keys summary (one sentence on what a better app must do), "
+                  "pain_points (up to 5 short phrases, most common first), feature_requests (up to 5 short phrases).\n\n" + "\n".join(texts))
+        body = json.dumps({"model": os.environ.get("RADAR_CLAUDE_MODEL", "claude-sonnet-5-5"), "max_tokens": 600,
+                           "messages": [{"role": "user", "content": prompt}]}).encode()
+        req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=body, method="POST",
+                                     headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                out = json.loads(resp.read())
+            text = "".join(b.get("text", "") for b in out.get("content", []))
+            lab = json.loads(text[text.find("{"): text.rfind("}") + 1])
+            lab["date"] = today
+            (AI_LABELS / f"{r['concept']}.json").write_text(json.dumps(lab))
+            done += 1
+        except Exception as e:
+            print("AI labeling skipped for", r["concept"], e)
+    return done
 
 
 # ---------------- scoring + trends ----------------
@@ -324,7 +437,7 @@ def build(today):
     rows = read_daily(today)
     if rows is None:
         sys.exit(f"no snapshot for {today}")
-    days = [(today_d - dt.timedelta(days=i)).isoformat() for i in range(0, 35)]
+    days = [(today_d - dt.timedelta(days=i)).isoformat() for i in range(0, 56)]
     snaps = {d: read_daily(d) for d in days}
     snaps = {d: s for d, s in snaps.items() if s}
     def find_prior(n):
@@ -441,6 +554,45 @@ def build(today):
                        "impliedPayers": payers, "keywords": [{"keyword": k["keyword"], "difficulty": k["difficulty"], "score": k["score"]} for k in top_kw]})
     briefs.sort(key=lambda b: -b["priority"])
 
+    # ---- concepts: jobs-to-be-done ranked by expected value ----
+    sa = scored_apps(rows, today)
+    gaps_by_id, reviews_by_id = {}, {}
+    for a in sa:
+        g = enrich.review_gaps(a["id"])
+        if g:
+            gaps_by_id[a["id"]] = g
+            reviews_by_id[a["id"]] = enrich.load_reviews(a["id"])["reviews"]
+    seen_days = {}
+    for d, snap in snaps.items():
+        for a in snap:
+            seen_days.setdefault(a["id"], set()).add(d)
+    weeks_in_chart = {k: round(len(v) / 7, 1) for k, v in seen_days.items()} if len(snaps) >= 7 else {}
+    crow, cmembers, unclustered = concepts.score_concepts(
+        sa, today, gaps_by_id=gaps_by_id, reviews_by_id=reviews_by_id,
+        prices_by_id={int(k): v for k, v in prices.items()}, intl=load_intl(),
+        keywords=[k for k in kws if k["difficulty"] is not None], weeks_in_chart=weeks_in_chart)
+    ai_label_concepts(today, crow, reviews_by_id, cmembers)
+    for r in crow:
+        lab = ai_labels_for(r["concept"])
+        if lab:
+            r["aiSummary"] = lab.get("summary", "")
+            r["aiAsks"] = " | ".join(lab.get("feature_requests", [])[:4])
+            r["aiPains"] = " | ".join(lab.get("pain_points", [])[:4])
+    # history: did the concept hold up? (EV, rank and weak incumbents over time)
+    hist = json.loads(CONCEPT_HISTORY.read_text()) if CONCEPT_HISTORY.exists() else {}
+    for r in crow:
+        series = [x for x in hist.get(r["concept"], []) if x["date"] != today]
+        series.append({"date": today, "rank": r["rank"], "ev": r["ev"], "weakApps": r["weakApps"], "marketMrr": r["marketMrr"]})
+        hist[r["concept"]] = series[-120:]
+    CONCEPT_HISTORY.write_text(json.dumps(hist, separators=(",", ":")))
+    for r in crow:
+        s0 = hist[r["concept"]]
+        wk = next((x for x in reversed(s0[:-1]) if (today_d - dt.date.fromisoformat(x["date"])).days >= 7), None)
+        r["rankWoW"] = (wk["rank"] - r["rank"]) if wk else None
+        r["evWoW"] = round(r["ev"] - wk["ev"], -2) if wk else None
+        r["daysTracked"] = len(s0)
+        r["history"] = [{"date": x["date"], "ev": x["ev"]} for x in s0[-60:]]
+
     log = json.loads(RUN_LOG.read_text()) if RUN_LOG.exists() else []
     excluded_path = DATA / "excluded_today.json"
     excluded = json.loads(excluded_path.read_text()) if excluded_path.exists() else []
@@ -451,7 +603,9 @@ def build(today):
         "climbers": sorted([a for a in apps if a["rankWoW"]], key=lambda a: -a["rankWoW"])[:20],
         "fastestGrowing": sorted([a for a in apps if a["ratingsPerDay7"] is not None], key=lambda a: -a["ratingsPerDay7"])[:20],
         "newEntrants": sorted([a for a in apps if a["newThisWeek"]], key=lambda a: a["rank"])[:30],
-        "briefs": briefs[:15], "keywords": kws, "apps": apps, "excluded": excluded, "runs": log[-14:],
+        "briefs": briefs[:15], "concepts": crow, "conceptMembers": cmembers,
+        "unclustered": sorted([{"app": a["app"], "category": a["category"], "rank": a["grossingRank"], "mrr": a["estMrrMid"]} for a in unclustered], key=lambda a: -a["mrr"])[:40],
+        "keywords": kws, "apps": apps, "excluded": excluded, "runs": log[-14:],
     }
     DOCS.mkdir(exist_ok=True)
     (DOCS / "data.json").write_text(json.dumps(payload, separators=(",", ":")))
@@ -469,6 +623,8 @@ def run_collect(today, fixture=None):
     if rows:
         write_daily(today, rows)
         (DATA / "excluded_today.json").write_text(json.dumps(excluded))
+        if not f.stopped:
+            collect_intl(today, f, log)
         if not f.stopped:
             score_keywords(today, rows, f, log)
         if not f.stopped:

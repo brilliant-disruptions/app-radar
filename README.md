@@ -21,6 +21,18 @@ Daily, token‑free tracker of the US App Store's top‑grossing charts. It find
 - **Real (from Apple):** top‑grossing and top‑free ranks, ratings and rating counts, update dates, in‑app purchase / subscription prices (product pages, refreshed every 14 days), and the 200 most recent reviews for top targets (refreshed every 7 days).
 - **Estimated:** monthly revenue (from grossing rank), downloads/day (new ratings ÷ 1–3%), implied paying users (est. revenue ÷ real subscription price).
 
+## Concepts (what to build)
+Apps are grouped by the job they do (`concepts.json`), then ranked by **expected value = reachable revenue × chance of winning ÷ build effort**, so small and large categories compete on one scale.
+- **Reachable revenue:** 35% of weak incumbents' revenue + 5% of strong ones (≈12 months).
+- **Chance of winning:** weak share of revenue, review negativity, newcomer entry, keyword difficulty, leader dominance.
+- **Entry test:** apps released in the last 24 months that are earning in the concept.
+- **Durability:** median age of earning apps + weeks in chart (from daily history).
+- **International:** one of UK/CA/AU/DE top‑grossing charts is refreshed each day (rotating).
+- **Feature asks:** counted from reviews that request something; with `ANTHROPIC_API_KEY` set (repo secret), Claude also summarizes complaints/requests for the top 8 concepts weekly.
+- **Real revenue:** put `{app_id: monthly_usd}` in `data/revenue_overrides.json` (e.g. from an Appfigures export) to replace the model for those apps.
+- **History:** `data/concept_history.json` keeps each day's rank and EV so you can see whether recommendations hold up.
+- **Your calls:** Keep / Watch / Pass on the dashboard (saved in your browser) filter the list.
+
 ## Opportunity briefs
 For the highest‑priority targets the dashboard shows: the prize (est. revenue range, real pricing, est. downloads), why now (staleness, falling ratings, rank drops), what users hate (1–3★ review themes with share and real quotes, see `enrich.py` THEMES), your wedge, and keywords to target.
 

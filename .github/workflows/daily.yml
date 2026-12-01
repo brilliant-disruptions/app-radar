@@ -23,6 +23,8 @@ jobs:
           python-version: "3.12"
       - name: Collect (throttled) and build trends
         run: python radar.py run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       - name: Commit snapshot and dashboard data
         run: |
           git config user.name "radar-bot"

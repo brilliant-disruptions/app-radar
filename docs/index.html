@@ -67,6 +67,16 @@ section{margin-top:56px}
 .quote{font:italic 400 14.5px/1.45 var(--serif);color:var(--muted);border-left:2px solid var(--line);padding-left:10px;margin:8px 0 0}
 .wedge{background:var(--accent-soft);border-radius:12px;padding:14px 16px}
 .wedge ol{margin:0;padding-left:20px}.wedge li{margin:3px 0}
+/* concepts */
+.cmap{position:relative}.cmap svg text{fill:var(--muted);font-size:11px}
+.ctip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;box-shadow:0 6px 20px #0002;max-width:260px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cgrid>div{background:var(--panel);padding:12px 18px}.cgrid .v{font:400 20px var(--serif)}
+.sig{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin:0}.sig dt{color:var(--muted)}.sig dd{margin:0}
+.dec button{font:inherit;font-size:12px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:3px 10px;cursor:pointer;margin-left:4px}
+.dec button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip.weak{background:var(--bad-soft);color:var(--bad)}
+.passed{opacity:.55}
 /* tables */
 .tw{overflow:auto;max-height:560px;border-radius:12px}
 table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
@@ -95,6 +105,13 @@ footer{margin-top:64px;color:var(--faint);font-size:12px}
     <div class="stat"><div class="v" id="sNew">—</div><div class="l">New top‑grossing entrants this week</div></div>
     <div class="stat"><div class="v" id="sSteady">—</div><div class="l">Steady keywords (seen 20+ of 28 days)</div></div>
   </div>
+
+  <section id="concepts-sec">
+    <div class="sec-head"><div><h2>Concepts to build</h2><div class="sec-sub">Apps grouped by the job they do, ranked by expected value = reachable revenue × chance of winning ÷ build effort. Small and large categories compete on the same scale.</div></div>
+      <div class="ctl" style="display:flex;gap:8px;flex-wrap:wrap"><select id="fEffort" aria-label="Max effort"><option value="5">Any effort</option><option value="3">Effort ≤ 3</option><option value="2">Effort ≤ 2</option><option value="1">Effort 1</option></select><select id="fShow" aria-label="Show"><option value="">All but passed</option><option value="all">Everything</option><option value="watch">Watchlist</option></select></div></div>
+    <div class="card cmap" id="cmap"></div>
+    <div class="briefs" id="ccards" style="margin-top:22px"></div>
+  </section>
 
   <section id="shortlist">
     <div class="sec-head"><div><h2>The shortlist</h2><div class="sec-sub">Ranked by priority: how beatable the incumbent is, how unhappy its users are, and how much the category earns. Tap one to jump to its brief.</div></div></div>
@@ -146,6 +163,62 @@ const money = v => v == null ? '—' : v >= 1e6 ? '$' + (v / 1e6).toFixed(1).rep
 const usd = v => v == null ? null : '$' + v.toFixed(2);
 const delta = (v, invert) => { if (v == null) return h('span', {class: 'faint'}, '—'); const g = invert ? v < 0 : v > 0; return h('span', {class: v === 0 ? 'muted' : g ? 'up' : 'down'}, (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '') + Math.abs(v)); };
 let D, CAT = '';
+// ---- concepts ----
+const DEC_KEY = 'radar-decisions';
+let DEC = {}; try { DEC = JSON.parse(localStorage.getItem(DEC_KEY) || '{}'); } catch (e) { DEC = {}; }
+let FE = 5, FS = '';
+const effColor = e => e <= 2 ? 'var(--good)' : e === 3 ? 'var(--warn)' : 'var(--bad)';
+function cfilter() { return (D.concepts || []).filter(c => c.effort <= FE && (FS === 'all' || (FS === 'watch' ? ['keep', 'watch'].includes(DEC[c.concept]) : DEC[c.concept] !== 'pass'))); }
+function drawMap() {
+  const el = $('cmap'); el.replaceChildren(); const rows = cfilter().filter(c => c.reachableMrr > 0);
+  if (!rows.length) { el.append(h('div', {class: 'empty'}, 'No concepts yet.')); return; }
+  const NS = 'http://www.w3.org/2000/svg', W = el.clientWidth - 44 || 600, H = Math.max(300, Math.min(440, W * .6)), m = {t: 14, r: 16, b: 34, l: 60};
+  const xs = rows.map(c => c.winProb), ys = rows.map(c => c.reachableMrr), ms = rows.map(c => c.marketMrr);
+  const x0 = Math.min(...xs) - 3, x1 = Math.max(...xs) + 3, ly0 = Math.log(Math.min(...ys) * .8), ly1 = Math.log(Math.max(...ys) * 1.25), mm = Math.max(...ms);
+  const X = v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r), Y = v => H - m.b - (Math.log(v) - ly0) / (ly1 - ly0) * (H - m.t - m.b), Rr = v => 3 + Math.sqrt(v / mm) * Math.max(12, W / 30);
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Concepts by chance of winning and reachable revenue');
+  const T = (x, y, t, a) => { const e = document.createElementNS(NS, 'text'); e.setAttribute('x', x); e.setAttribute('y', y); if (a) e.setAttribute('text-anchor', a); e.textContent = t; svg.append(e); return e; };
+  T(W - m.r, H - 6, 'Chance of winning →', 'end'); T(m.l, m.t, '↑ Reachable revenue / month');
+  [x0 + 2, (x0 + x1) / 2, x1 - 2].forEach(v => T(X(v), H - m.b + 16, Math.round(v) + '%', 'middle'));
+  [Math.exp(ly0 + .1), Math.exp((ly0 + ly1) / 2), Math.exp(ly1 - .1)].forEach(v => T(m.l - 6, Y(v), money(v), 'end'));
+  const tip = h('div', {class: 'ctip', hidden: true}); el.append(tip);
+  [...rows].sort((a, b) => b.marketMrr - a.marketMrr).forEach((c, i) => {
+    const ci = document.createElementNS(NS, 'circle'); ci.setAttribute('cx', X(c.winProb)); ci.setAttribute('cy', Y(c.reachableMrr)); ci.setAttribute('r', Rr(c.marketMrr));
+    ci.setAttribute('fill', effColor(c.effort)); ci.setAttribute('fill-opacity', c.rank <= 8 ? .75 : .3); ci.style.cursor = 'pointer';
+    ci.onmousemove = ev => { tip.replaceChildren(h('b', {}, `#${c.rank} ${c.name}`), h('div', {}, `EV ${money(c.ev)} · reach ${money(c.reachableMrr)}/mo · win ${c.winProb}%`), h('div', {}, `${c.apps} apps (${c.weakApps} weak) · effort ${c.effort}`)); tip.hidden = false; const r = el.getBoundingClientRect(); tip.style.left = Math.min(ev.clientX - r.left + 12, r.width - 270) + 'px'; tip.style.top = (ev.clientY - r.top + 12) + 'px'; };
+    ci.onmouseleave = () => { tip.hidden = true; }; ci.onclick = () => { const t = $('c-' + c.concept); if (t) t.scrollIntoView({behavior: 'smooth'}); };
+    svg.append(ci);
+  });
+  rows.slice(0, 8).forEach(c => { const t = T(X(c.winProb) + Rr(c.marketMrr) + 3, Y(c.reachableMrr) + 4, c.name.split(/[,&]/)[0].trim()); t.style.fill = 'var(--ink)'; });
+  el.append(svg);
+}
+function ccard(c, i) {
+  const members = (D.conceptMembers || []).filter(m => m.concept === c.concept).slice(0, 6);
+  const btns = h('div', {class: 'dec'}, ...[['keep', 'Keep'], ['watch', 'Watch'], ['pass', 'Pass']].map(([k, l]) => h('button', {type: 'button', 'aria-pressed': String(DEC[c.concept] === k), onclick: () => { DEC[c.concept] = k; try { localStorage.setItem(DEC_KEY, JSON.stringify(DEC)); } catch (e) {} renderConcepts(); }}, l)));
+  const row = (k, v) => [h('dt', {}, k), h('dd', {}, v)];
+  return h('article', {class: 'card brief' + (DEC[c.concept] === 'pass' ? ' passed' : ''), id: 'c-' + c.concept},
+    h('div', {class: 'bhead'},
+      h('div', {}, h('div', {class: 'rank'}, `#${i + 1} concept · ${c.confidence} confidence` + (c.rankWoW ? ` · ${c.rankWoW > 0 ? '▲' : '▼'} ${Math.abs(c.rankWoW)} this week` : '')), h('div', {class: 'title'}, c.name), h('div', {class: 'muted', style: 'font-size:13px'}, `${c.categories} · leader ${c.leader} (${c.leaderShare}% of revenue)`)),
+      h('div', {class: 'prio'}, h('div', {class: 'v'}, money(c.ev)), h('div', {class: 'l'}, 'Expected value / mo'), btns)),
+    h('div', {class: 'cgrid'},
+      ...[[money(c.reachableMrr), 'Reachable / mo', 'est'], [c.winProb + '%', 'Chance of winning', 'est'], [money(c.marketMrr), 'Concept market / mo', 'est'], [`${c.weakApps} of ${c.apps}`, 'Weak incumbents', 'real'], [c.effort + ' / 5', 'Build effort', null]].map(([v, l, t]) => h('div', {}, h('div', {class: 'v'}, v), h('div', {class: 'muted', style: 'font-size:12px'}, l + ' ', t ? h('span', {class: 'badge ' + t}, t === 'real' ? 'real' : 'est.') : null)))),
+    h('div', {class: 'bgrid'},
+      h('div', {class: 'bcol'},
+        h('div', {class: 'blk'}, h('div', {class: 'blk-t'}, 'Signals'), h('dl', {class: 'sig'},
+          ...row('Entry', c.newcomers ? `${c.newcomers} apps under 2 years earning; best newcomer #${c.bestNewcomerRank}` : 'No newcomer earning yet'),
+          ...row('Durability', `Median app ${c.medianAgeYears} yrs old` + (c.weeksInChart != null ? ` · ${c.weeksInChart} wks in chart` : '')),
+          ...row('International', c.intlScore != null ? `${c.intlScore}% of slots earn abroad ${c.countries ? '(' + c.countries + ')' : ''}` : 'Collecting'),
+          ...row('Pricing', (c.medianMonthlyPrice ? `Median $${c.medianMonthlyPrice.toFixed(2)}/mo` : 'No prices yet') + (c.weeklySubApps ? ` · ${c.weeklySubApps} weekly plans` : '')),
+          ...row('Keywords', c.keywords ? `${c.keywords} (difficulty ${c.kwDifficulty})` : '—'),
+          ...(c.flags ? row('Watch out', c.flags) : []))),
+        h('div', {class: 'blk'}, h('div', {class: 'blk-t'}, 'Who earns here'), members.map(m => h('span', {class: 'chip' + (m.weak ? ' weak' : '')}, `#${m.grossingRank} ${m.app}`)))),
+      h('div', {class: 'bcol'},
+        h('div', {class: 'blk'}, h('div', {class: 'blk-t'}, `What users hate (${c.reviews} reviews)`), h('div', {}, (c.aiPains || c.pains || 'Collecting reviews').split(' | ').join(' · ')), c.topPainQuote ? h('p', {class: 'quote'}, `“${c.topPainQuote}”`) : null),
+        h('div', {class: 'blk'}, h('div', {class: 'blk-t'}, 'What users ask for'), h('div', {}, (c.aiAsks || c.asks || '—').split(' | ').join(' · ')), ...(c.askQuotes || '').split(' ¶ ').filter(Boolean).slice(0, 2).map(q => h('p', {class: 'quote'}, `“${q}”`))),
+        h('div', {class: 'blk'}, h('div', {class: 'blk-t'}, 'Your wedge'), h('div', {class: 'wedge'}, h('ol', {}, ((c.aiSummary ? [c.aiSummary] : []).concat((c.wedge || '').split(' · ').filter(Boolean))).map(w => h('li', {}, w))))))));
+}
+function renderConcepts() { drawMap(); const L = cfilter().slice(0, 10); $('ccards').replaceChildren(...(L.length ? L.map(ccard) : [h('div', {class: 'card empty'}, 'No concepts match.')])); }
+
 
 function spark(series) {
   const NS = 'http://www.w3.org/2000/svg', w = 96, ht = 24, svg = document.createElementNS(NS, 'svg');
@@ -227,6 +300,8 @@ fetch('data.json', {cache: 'no-store'}).then(r => r.json()).then(d => {
     h('div', {class: 'n'}, i + 1), h('div', {}, h('div', {class: 'name'}, b.app), h('div', {class: 'cat'}, `${b.category} · ${b.gaps.themes[0] ? b.gaps.themes[0].theme : 'review gaps'}`)),
     h('div', {class: 'pr'}, `${money(b.mrrLow)}–${money(b.mrrHigh)}/mo`), h('div', {}, h('div', {class: 'bar'}, h('i', {style: `width:${100 * b.priority / maxP}%`}))))) : [h('div', {class: 'empty'}, 'The shortlist fills in after the first daily runs collect reviews.')]));
 
+  $('fEffort').onchange = e => { FE = +e.target.value; renderConcepts(); }; $('fShow').onchange = e => { FS = e.target.value; renderConcepts(); }; renderConcepts();
+  const tc = (d.concepts || [])[0]; if (tc) $('lede').replaceChildren('Best concept right now: ', h('b', {}, tc.name), ` — ${tc.weakApps} of ${tc.apps} earning apps look beatable, about ${money(tc.reachableMrr)}/mo looks reachable, build effort ${tc.effort}/5.`);
   [...new Set(d.briefs.map(b => b.category))].sort().forEach(c => $('catPick').add(new Option(c, c)));
   $('catPick').onchange = e => { CAT = e.target.value; renderBriefs(); };
   renderBriefs();

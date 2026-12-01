@@ -1,0 +1,482 @@
+{
+ "_help": "Each concept is a job-to-be-done. An app joins the FIRST concept whose 'match' regex hits its title (lowercase). effort: 1 simple on-device utility \u2026 5 regulated or needs licensed content/data. flags explain heavy effort. Add concepts as new ones appear in 'unclustered' on the dashboard.",
+ "concepts": [
+  {
+   "id": "flight-tracker",
+   "name": "Flight tracking & travel alerts",
+   "match": "flight|airport|plane|flightradar|airline",
+   "effort": 3,
+   "flags": [
+    "flight data costs"
+   ]
+  },
+  {
+   "id": "people-search",
+   "name": "People search & background checks",
+   "match": "people search|background check|truthfinder|reverse (phone|lookup)|beenverified|spokeo|number lookup|whitepages",
+   "effort": 5,
+   "flags": [
+    "regulated (FCRA/privacy)",
+    "licensed data"
+   ]
+  },
+  {
+   "id": "phone-number",
+   "name": "Second phone number & calling",
+   "match": "second (phone|line|number)|burner|phone number|texting|call block|caller id|call recorder|wifi call|textnow|\\bcall\\b",
+   "effort": 3,
+   "flags": [
+    "telephony costs"
+   ]
+  },
+  {
+   "id": "storage-cleaner",
+   "name": "Phone storage cleaner",
+   "match": "cleaner|clean (up|storage)|storage|duplicate photo|cleanup",
+   "effort": 1,
+   "flags": []
+  },
+  {
+   "id": "vpn",
+   "name": "VPN & privacy",
+   "match": "\\bvpn\\b|proxy|ad ?block",
+   "effort": 3,
+   "flags": [
+    "server infrastructure"
+   ]
+  },
+  {
+   "id": "security",
+   "name": "Security, passwords & spam",
+   "match": "password|antivirus|security|spam|authenticator|2fa",
+   "effort": 3,
+   "flags": []
+  },
+  {
+   "id": "tv-remote",
+   "name": "Universal TV remote",
+   "match": "remote|tv control|roku|firestick|screen mirror|mirroring|cast to tv",
+   "effort": 1,
+   "flags": []
+  },
+  {
+   "id": "weather-radar",
+   "name": "Weather radar & forecasts",
+   "match": "weather|(doppler|weather|storm|rain|live) radar|radarscope|myradar|radaromega|noaa|forecast|storm|hurricane|tornado|lightning|snow report|surf|tides?\\b|\\bwind",
+   "effort": 2,
+   "flags": []
+  },
+  {
+   "id": "calorie-tracking",
+   "name": "Calorie & nutrition tracking",
+   "match": "calorie|macro|nutrition|food (tracker|diary|scanner)|cal ai|diet",
+   "effort": 3,
+   "flags": [
+    "food database"
+   ]
+  },
+  {
+   "id": "meal-planning",
+   "name": "Meal planning & recipes",
+   "match": "meal|recipe|cooking|grocery|tasty",
+   "effort": 2,
+   "flags": []
+  },
+  {
+   "id": "fasting",
+   "name": "Fasting & weight loss",
+   "match": "fasting|weight loss|lose weight|weight tracker",
+   "effort": 2,
+   "flags": []
+  },
+  {
+   "id": "workout",
+   "name": "Workout & strength training",
+   "match": "workout|strength|gym|lifting|fitness|exercise|pilates|yoga|walking|running|steps|ladder",
+   "effort": 2,
+   "flags": []
+  },
+  {
+   "id": "sleep-meditation",
+   "name": "Sleep, meditation & calm",
+   "match": "sleep|meditat|calm|relax|white noise|anxiety|breath",
+   "effort": 3,
+   "flags": [
+    "audio content"
+   ]
+  },
+  {
+   "id": "fertility-baby",
+   "name": "Period, pregnancy & baby tracking",
+   "match": "period|cycle|ovulation|fertility|pregnan|baby|newborn|breastfeed",
+   "effort": 2,
+   "flags": [
+    "health data care"
+   ]
+  },
+  {
+   "id": "medication",
+   "name": "Medication & pill tools",
+   "match": "pill|medication|\\bmeds?\\b|drug|pharmac|dosage",
+   "effort": 3,
+   "flags": [
+    "health data care"
+   ]
+  },
+  {
+   "id": "habit-planner",
+   "name": "Habits, planners & to\u2011dos",
+   "match": "habit|planner|to-?do|daily plan|routine|reminder|focus|pomodoro|adhd",
+   "effort": 1,
+   "flags": []
+  },
+  {
+   "id": "journal",
+   "name": "Journaling & diary",
+   "match": "journal|diary|gratitude|mood",
+   "effort": 1,
+   "flags": []
+  },
+  {
+   "id": "notes-transcribe",
+   "name": "Notes, voice recording & transcription",
+   "match": "transcri|recorder|voice memo|teleprompter|notes|note taking|dictation|meeting notes",
+   "effort": 2,
+   "flags": []
+  },
+  {
+   "id": "qr-barcode",
+   "name": "QR & barcode tools",
+   "match": "\\bqr\\b|barcode",
+   "effort": 1,
+   "flags": []
+  },
+  {
+   "id": "invoice",
+   "name": "Invoices, receipts & small\u2011biz admin",
+   "match": "invoice|estimate|receipt|bookkeep|time ?sheet|mileage|expense",
+   "effort": 1,
+   "flags": []
+  },
+  {
+   "id": "budget",
+   "name": "Budgeting & money management",
+   "match": "budget|money manager|spending|bills?\\b|net worth|savings",
+   "effort": 2,
+   "flags": [
+    "bank sync optional"
+   ]
+  },
+  {
+   "id": "investing",
+   "name": "Stocks, options & investing tools",
+   "match": "stock|options|trading|invest|crypto|portfolio|dividend",
+   "effort": 3,
+   "flags": [
+    "market data costs"
+   ]
+  },
+  {
+   "id": "translator",
+   "name": "Translation",
+   "match": "translat|interpreter",
+   "effort": 2,
+   "flags": []
+  },
+  {
+   "id": "language-learning",
+   "name": "Language learning",
+   "match": "language|learn (english|spanish|french)|english|spanish|speak|vocabulary|duolingo|babbel",
+   "effort": 3,
+   "flags": [
+    "course content"
+   ]
+  },
+  {
+   "id": "kids-learning",
+   "name": "Kids learning",
+   "match": "kids|abc|toddler|preschool|phonics|reading for|math (for|kids)",
+   "effort": 3,
+   "flags": [
+    "content",
+    "kids privacy rules"
+   ]
+  },
+  {
+   "id": "study-tutor",
+   "name": "Homework help & study",
+   "match": "tutor|homework|study|flashcard|quiz|exam|test prep|math solver|solver|scholar",
+   "effort": 2,
+   "flags": []
+  },
+  {
+   "id": "brain-training",
+   "name": "Brain training & puzzles",
+   "match": "brain|iq|memory|puzzle|sudoku|crossword|word game",
+   "effort": 2,
+   "flags": []
+  },
+  {
+   "id": "ai-chat",
+   "name": "AI chat & assistants",
+   "match": "chatbot|ai chat|assistant|\\bagent\\b|ask ai|gpt|chat ai|ai companion",
+   "effort": 3,
+   "flags": [
+    "model API costs"
+   ]
+  },
+  {
+   "id": "ai-image-video",
+   "name": "AI image & video generation",
+   "match": "generator|ai art|image gen|ai video|face swap|headshot|avatar|ai photo|anime ai",
+   "effort": 3,
+   "flags": [
+    "model API costs"
+   ]
+  },
+  {
+   "id": "design-maker",
+   "name": "Logos, flyers & graphic design",
+   "match": "logo|flyer|poster|design maker|graphic|font|canva|invitation|card maker",
+   "effort": 2,
+   "flags": []
+  },
+  {
+   "id": "home-design",
+   "name": "Home & interior design",
+   "match": "interior|home design|room|floor ?plan|landscap|garden design|remodel",
+   "effort": 3,
+   "flags": []
+  },
+  {
+   "id": "customization",
+   "name": "Widgets, wallpapers, keyboards & icons",
+   "match": "widget|wallpaper|keyboard|icon|theme|lock screen|ringtone",
+   "effort": 1,
+   "flags": []
+  },
+  {
+   "id": "identifier",
+   "name": "Identify anything (plants, birds, coins, rocks\u2026)",
+   "match": "identif|plant|bird (id|identifier|song)|merlin|coin|rock|mushroom|insect|bug id|\\btree id|flower|leaf|picture ?this",
+   "effort": 2,
+   "flags": [
+    "vision model costs"
+   ]
+  },
+  {
+   "id": "collectibles",
+   "name": "Collectibles value & card scanning",
+   "match": "tcg|card scanner|pokemon|sports cards?|price guide|collect|worthpoint|antique|comic value",
+   "effort": 2,
+   "flags": [
+    "price data"
+   ]
+  },
+  {
+   "id": "resale-deals",
+   "name": "Resale, deals & price alerts",
+   "match": "deal|coupon|price (alert|tracker)|cash ?back|resell|resale|sell|used|thrift|marketplace|flip",
+   "effort": 2,
+   "flags": []
+  },
+  {
+   "id": "package-tracker",
+   "name": "Package tracking",
+   "match": "package|parcel|delivery track|tracking number|shipment",
+   "effort": 2,
+   "flags": []
+  },
+  {
+   "id": "outdoor-maps",
+   "name": "Hunting, fishing & trail maps",
+   "match": "hunt|fishing|fish|onx|trail|hiking|topo|offroad|camp|marine|boat",
+   "effort": 3,
+   "flags": [
+    "map data"
+   ]
+  },
+  {
+   "id": "family-locator",
+   "name": "Family & location sharing",
+   "match": "family locator|location (tracker|sharing)|find my|phone tracker|life360|locator|family safety",
+   "effort": 3,
+   "flags": [
+    "privacy sensitive"
+   ]
+  },
+  {
+   "id": "faith",
+   "name": "Bible, prayer & faith",
+   "match": "bible|devotional|prayer|catholic|church|quran|muslim|scripture|rosary|christian",
+   "effort": 2,
+   "flags": []
+  },
+  {
+   "id": "astrology",
+   "name": "Astrology, tarot & horoscopes",
+   "match": "astrolog|horoscope|tarot|zodiac|psychic|numerolog",
+   "effort": 2,
+   "flags": []
+  },
+  {
+   "id": "sky-astronomy",
+   "name": "Stargazing & astronomy",
+   "match": "star(gaz| walk| chart)|sky|astronom|planet|telescope|moon phase|night sky",
+   "effort": 2,
+   "flags": []
+  },
+  {
+   "id": "music-instruments",
+   "name": "Music instruments, chords & singing",
+   "match": "guitar|chord|piano|sing|tuner|karaoke|drum|ukulele|metronome|vocal|beat",
+   "effort": 2,
+   "flags": []
+  },
+  {
+   "id": "short-drama",
+   "name": "Short dramas & series",
+   "match": "drama|short series|shorts|episodes|reelshort|dramabox",
+   "effort": 5,
+   "flags": [
+    "licensed content"
+   ]
+  },
+  {
+   "id": "wine-spirits",
+   "name": "Wine, spirits & beer",
+   "match": "wine|bourbon|whisk|beer|cocktail|spirits|vivino|sommelier",
+   "effort": 2,
+   "flags": []
+  },
+  {
+   "id": "genealogy",
+   "name": "Family history & genealogy",
+   "match": "ancestry|family tree|genealog|heritage|dna",
+   "effort": 5,
+   "flags": [
+    "record data licensing"
+   ]
+  },
+  {
+   "id": "pets",
+   "name": "Pets & vet",
+   "match": "\\bpet|dog|cat\\b|vet|puppy|kitten",
+   "effort": 2,
+   "flags": []
+  },
+  {
+   "id": "scanner-pdf",
+   "name": "Document scanner & PDF",
+   "match": "pdf|scanner|scan|document|fax|e-?sign|sign documents",
+   "effort": 1,
+   "flags": []
+  },
+  {
+   "id": "photo-editor",
+   "name": "Photo editing & collages",
+   "match": "photo|collage|face editor|retouch|filter|selfie|picture|camera",
+   "effort": 3,
+   "flags": []
+  },
+  {
+   "id": "video-editor",
+   "name": "Video editing & reels",
+   "match": "video editor|video maker|reels|slideshow|edit video|capcut|clips",
+   "effort": 3,
+   "flags": []
+  },
+  {
+   "id": "fiction-reading",
+   "name": "Novels, stories, manga & comics",
+   "match": "novel|stories|story|manga|comic|webtoon|book|read|fanfic|romance",
+   "effort": 5,
+   "flags": [
+    "licensed content"
+   ]
+  },
+  {
+   "id": "driving-nav",
+   "name": "Driving, trucking & navigation",
+   "match": "gps|truck|navigation|route|speed|traffic|parking|dash ?cam|obd|car|vin|fuel|gas price",
+   "effort": 3,
+   "flags": []
+  },
+  {
+   "id": "travel-planning",
+   "name": "Trip planning & travel tools",
+   "match": "trip|travel|itinerary|currency|converter|border|garita|passport",
+   "effort": 2,
+   "flags": []
+  },
+  {
+   "id": "music-audio",
+   "name": "Music, radio & podcasts",
+   "match": "music|radio|podcast|songs?|audio|mp3|lyrics|audiobook",
+   "effort": 4,
+   "flags": [
+    "content licensing"
+   ]
+  },
+  {
+   "id": "dating",
+   "name": "Dating & meeting people",
+   "match": "dating|date|singles|meet|match|hookup|gay|lesbian|flirt|friends",
+   "effort": 4,
+   "flags": [
+    "network effects",
+    "moderation"
+   ]
+  },
+  {
+   "id": "social-chat",
+   "name": "Social & messaging",
+   "match": "chat|messenger|social|community|talk|video call|text",
+   "effort": 4,
+   "flags": [
+    "network effects"
+   ]
+  },
+  {
+   "id": "streaming-video",
+   "name": "Streaming TV, movies & anime",
+   "match": "stream|movies|shows|anime|tv\\b|watch|iptv|channel",
+   "effort": 5,
+   "flags": [
+    "licensed content"
+   ]
+  },
+  {
+   "id": "sports-scores",
+   "name": "Sports scores, fantasy & betting tools",
+   "match": "sports|scores|fantasy|bet|picks|odds|nfl|nba|mlb|golf|tennis|soccer|football",
+   "effort": 3,
+   "flags": [
+    "sports data costs"
+   ]
+  },
+  {
+   "id": "news",
+   "name": "News & alerts",
+   "match": "news|alerts|breaking|headline|scanner radio|police scanner",
+   "effort": 3,
+   "flags": []
+  },
+  {
+   "id": "health-other",
+   "name": "Other health monitoring",
+   "match": "heart|blood|glucose|pressure|symptom|health|hearing|vision|eye",
+   "effort": 3,
+   "flags": [
+    "health data care"
+   ]
+  },
+  {
+   "id": "business-tools",
+   "name": "Other business & productivity tools",
+   "match": "business|crm|team|email|mail|calendar|schedule|booking|appointment|office|word|excel|sheets|form",
+   "effort": 2,
+   "flags": []
+  }
+ ]
+}
