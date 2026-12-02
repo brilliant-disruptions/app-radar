@@ -245,7 +245,7 @@
    "monetization": "1–2% success fee, or $4.99/mo for power sellers.",
    "risk": "Marketplace APIs and terms for cross-posting; payments and escrow compliance."
   },
-  "package-tracking": {
+  "package-tracker": {
    "thesis": "People refuse to pay to track packages they already paid to ship, and they worry about inbox scanning. Win with free, private tracking.",
    "plays": [
     {
