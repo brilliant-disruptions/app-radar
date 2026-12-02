@@ -315,7 +315,7 @@
   {
    "id": "outdoor-maps",
    "name": "Hunting, fishing & trail maps",
-   "match": "hunt|fishing|fish|onx|trail|hiking|topo|offroad|camp|marine|boat",
+   "match": "hunt|fishing|fish (finder|map|forecast)|onx|trail|hiking|topo|offroad|camp|marine|boat",
    "effort": 3,
    "flags": [
     "map data"

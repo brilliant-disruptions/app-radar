@@ -1,0 +1,393 @@
+{
+ "_help": "Disruption strategies per concept (keyed by concepts.json id). Written by Claude from each concept's review complaints, pricing and market data on 2026-11-30; edit freely. Shown on the dashboard's concept cards.",
+ "pattern": {
+  "title": "Honest pricing is the universal wedge",
+  "body": "'Paywall / too expensive' or 'Billing / cancel trouble' is a top complaint in nearly every top concept. Incumbents optimize weekly subscriptions, gated basics and hard cancels. A newcomer that makes the core free, sells a one-time unlock or a cheap yearly plan, sends a reminder before any trial ends and lets people cancel in-app turns the market's biggest frustration into its own marketing: 'No weekly subscription. Ever.'"
+ },
+ "concepts": {
+  "weather-radar": {
+   "thesis": "Incumbents paywall the radar and bury forecasts under ads and redesigns. Win with honest, explainable, activity-aware weather.",
+   "plays": [
+    {
+     "name": "Free radar forever, pay for alerts that matter",
+     "how": "Radar, hourly and 10-day forecasts free and ad-free. Pay $14.99 once (or $1.99/mo) for custom alert rules: 'lightning within 10 miles during practice', 'freeze tonight', 'rain starts in 15 minutes at home'.",
+     "why": "Attacks the #1 complaint (93 paywall mentions) while charging for the one thing people value most: being warned at the right moment."
+    },
+    {
+     "name": "A forecast you can trust",
+     "how": "Blend open models (NOAA HRRR/GFS, ECMWF open data via Open-Meteo), show how much they agree, and score yesterday's forecast for your exact location.",
+     "why": "'Inaccurate' is the #3 complaint. No incumbent shows its own accuracy, so transparency becomes a brand."
+    },
+    {
+     "name": "Weather for what you're doing",
+     "how": "Presets for running, fishing, golf, boating, drones and commuting with go/no-go windows; Live Activities, widgets and Apple Watch complications from day one.",
+     "why": "Turns a commodity forecast into a decision tool and wins long-tail keywords like 'fishing weather' and 'golf weather'."
+    }
+   ],
+   "mvp": "Radar tiles + Open-Meteo forecasts + 3 alert rules + widgets. 6–8 weeks.",
+   "moat": "Personal alert rules and a location accuracy history that compound over time.",
+   "monetization": "$14.99 lifetime or $1.99/mo for alerts and presets; core stays free.",
+   "risk": "Apple Weather is a free baseline, so the edge must be alerts and activities, not the forecast itself. Watch radar tile costs at scale."
+  },
+  "social-chat": {
+   "thesis": "Users are tired of account takeovers, removed features and ad-driven feeds, but general social apps need millions of users. Win one community at a time.",
+   "plays": [
+    {
+     "name": "Vertical group hub",
+     "how": "Pick one group type, such as youth sports teams, HOAs or co-parents, and combine chat, schedule, payments and files in one private space.",
+     "why": "Network effects only need to exist inside each group, so cold start drops from millions of users to about 15."
+    },
+    {
+     "name": "Unhackable by design",
+     "how": "Passkeys only, no SMS recovery, a visible security log, and human-verified account recovery.",
+     "why": "Account-takeover stories dominate 1★ reviews; security becomes the reason to switch."
+    },
+    {
+     "name": "Pay per group, never ads",
+     "how": "Free for small groups; the organizer pays $4.99/mo for large groups, payments and archives.",
+     "why": "Monetizes the person with the problem (the organizer) instead of selling members' attention."
+    }
+   ],
+   "mvp": "One vertical (youth sports): roster, chat, calendar, RSVPs, dues. 10–12 weeks.",
+   "moat": "Group data and habits; the organizer brings everyone else.",
+   "monetization": "Organizer subscription plus a small fee on payments.",
+   "risk": "Effort 5: moderation, safety and child-privacy rules if minors are involved."
+  },
+  "dating": {
+   "thesis": "Every action is paywalled and bots are everywhere. Win on fairness and real-world meetups, one niche and one city at a time.",
+   "plays": [
+    {
+     "name": "Flat fee, no pay-to-play",
+     "how": "Every feature free; a one-time $9.99 ID verification that funds anti-bot checks. No boosts, no paid likes.",
+     "why": "Directly answers 'can't even like someone without paying'. Verification fees also clean up the pool."
+    },
+    {
+     "name": "Event-first dating",
+     "how": "Matches meet at small hosted dinners or activities in their city; revenue comes from tickets, not swipes.",
+     "why": "Sidesteps the swipe arms race and the need for a huge user base."
+    },
+    {
+     "name": "Niche-first launch",
+     "how": "Start with one tight community (e.g. sober, outdoorsy or over-50) in one metro before expanding.",
+     "why": "Density matters more than size. Niches already earn in this concept."
+    }
+   ],
+   "mvp": "Verified profiles + weekly matched events in one city. 10–12 weeks plus local operations.",
+   "moat": "Local density and an in-person community brand.",
+   "monetization": "Verification fee plus event tickets ($25–45).",
+   "risk": "Effort 5: cold start, safety, moderation and App Store dating rules."
+  },
+  "tv-remote": {
+   "thesis": "Apps charge a subscription to press 'volume up'. The tech is a commodity, which makes this the cleanest honest-pricing disruption on the board.",
+   "plays": [
+    {
+     "name": "Free remote, one-time Pro",
+     "how": "Every basic button free with no ads. $4.99 once for keyboard, voice search, multiple TVs and macros.",
+     "why": "72 paywall and 33 billing complaints; a $1.9M/mo concept with 7 weak incumbents can be undercut fast."
+    },
+    {
+     "name": "The remote is already on your wrist and lock screen",
+     "how": "Lock-screen widget, Live Activity remote, Apple Watch remote, Siri Shortcuts ('pause the TV').",
+     "why": "Incumbents compete on paywalls, not on iOS features; native depth wins reviews and Apple features."
+    },
+    {
+     "name": "Auto-discovers every TV",
+     "how": "One app that finds Samsung, LG, Roku, Fire TV and Google TV on the Wi-Fi automatically, works offline on the local network, with no tracking.",
+     "why": "Users currently download a different paywalled app per brand."
+    }
+   ],
+   "mvp": "Roku + Samsung + Fire TV control, widget and Watch remote. 4–6 weeks.",
+   "moat": "Ratings velocity from goodwill, and ASO on 'free TV remote no subscription'.",
+   "monetization": "$4.99 lifetime Pro plus optional tip jar.",
+   "risk": "TV makers change local network protocols; avoid trademarked brand names in the title."
+  },
+  "meal-planning": {
+   "thesis": "Apps cap saved recipes and break logins. Win on getting recipes in effortlessly and planning around real life.",
+   "plays": [
+    {
+     "name": "Save any recipe from anywhere, unlimited and free",
+     "how": "Paste a TikTok, Instagram or blog link and AI turns the video or post into a clean recipe card.",
+     "why": "'5 recipes then pay' is the top complaint; capture is what makes users stay."
+    },
+    {
+     "name": "Plan from your fridge and this week's sales",
+     "how": "Snap the fridge or pantry; plans use what's there plus local store deals.",
+     "why": "Turns planning into saving money, which justifies a subscription."
+    },
+    {
+     "name": "Household mode",
+     "how": "A shared plan and auto-built grocery list synced to Apple Reminders and delivery services.",
+     "why": "Families become multi-user households that rarely churn."
+    }
+   ],
+   "mvp": "Link-to-recipe import, weekly planner, shared grocery list. 6–8 weeks.",
+   "moat": "The user's recipe library: once saved, it lives here.",
+   "monetization": "Free saving; $29.99/yr for AI import beyond a free quota, pantry and deals.",
+   "risk": "Recipe-site copyright: store links and structured data, not full articles."
+  },
+  "storage-cleaner": {
+   "thesis": "Cleaners scan for free and then hit users with surprise weekly charges. Win with radical honesty and on-device AI.",
+   "plays": [
+    {
+     "name": "Clean first, pay later",
+     "how": "Full scan and duplicate cleanup free; $6.99 one-time for bulk video compression and smart curation.",
+     "why": "38 billing and 36 paywall complaints. Leader holds 72% share; a fairer clone can ride the backlash."
+    },
+    {
+     "name": "Keep the best shot automatically",
+     "how": "On-device AI picks the best of bursts and near-duplicates and explains why ('eyes open, sharpest').",
+     "why": "Moves from deleting junk to curating memories, which people pay for."
+    },
+    {
+     "name": "Show the receipt",
+     "how": "Every action shows GB freed; nothing leaves the phone; no account.",
+     "why": "Privacy and proof as features in a category known for dark patterns."
+    }
+   ],
+   "mvp": "Duplicate/similar finder, large-video finder, one-time unlock. 4–6 weeks.",
+   "moat": "Trust and reviews in a low-trust category.",
+   "monetization": "$6.99 lifetime; optional $1.99/yr for new AI features.",
+   "risk": "iOS now finds duplicates itself, so the AI curation has to be clearly better."
+  },
+  "scanner-pdf": {
+   "thesis": "Simple jobs (scan, sign, fax, print) are locked behind subscriptions. Win by finishing the whole job, priced per use.",
+   "plays": [
+    {
+     "name": "Done, not just scanned",
+     "how": "Scan → auto-name → fill and sign → email, fax or print in one flow. Unlimited scanning free.",
+     "why": "Users pay for outcomes. Incumbents charge a monthly fee for a camera filter."
+    },
+    {
+     "name": "Pay per fax, not per month",
+     "how": "Credits at $0.99 per fax with no subscription.",
+     "why": "Fax and print users are occasional; subscriptions feel like a trap to them."
+    },
+    {
+     "name": "Private by default",
+     "how": "On-device text recognition, auto-redaction of SSNs and account numbers, no cloud upload unless asked.",
+     "why": "Documents are sensitive; privacy is a credible differentiator."
+    }
+   ],
+   "mvp": "Scanner, text recognition, signing, fax credits. 5–7 weeks.",
+   "moat": "Workflow templates (IDs, receipts, forms) that users rely on.",
+   "monetization": "$9.99 lifetime Pro plus pay-per-fax credits.",
+   "risk": "Apple's free Notes scanner and Acrobat's brand; win on the full job and on price."
+  },
+  "language-learning": {
+   "thesis": "Gamified drills are hitting paywalls and bugs. Win with real conversation and learning from content people already love.",
+   "plays": [
+    {
+     "name": "Learn from what you watch",
+     "how": "Lessons generated from a user's favorite shows, songs and podcasts, with vocabulary pulled from them.",
+     "why": "Motivation is the real churn problem; personal content fixes it."
+    },
+    {
+     "name": "AI speaking partner at $5 a month",
+     "how": "Voice conversations with gentle correction, role-play (doctor, landlord, date), and pronunciation scoring.",
+     "why": "Speaking is what learners want and what drill apps do worst. A tutor costs $20+ an hour."
+    },
+    {
+     "name": "Goal-specific tracks",
+     "how": "Short courses for a concrete goal: citizenship interview, medical Spanish, 'Italy in 3 weeks'.",
+     "why": "Clear outcomes justify paying and beat generic courses on search."
+    }
+   ],
+   "mvp": "One language pair, voice conversation partner, 3 goal tracks. 8–10 weeks.",
+   "moat": "Personal learner history and voice data.",
+   "monetization": "$4.99/mo or $39.99/yr; goal tracks $14.99 each, owned forever.",
+   "risk": "AI voice costs per minute; Duolingo is adding the same features."
+  },
+  "music-audio": {
+   "thesis": "Users resent paying again for tokens, edits and streaming. Win with ownership and transparent credits.",
+   "plays": [
+    {
+     "name": "Credits that never expire",
+     "how": "AI song or video creation with credits that roll over and free re-edits of your own output.",
+     "why": "'Pay again to fix it' and token complaints are common in AI audio apps."
+    },
+    {
+     "name": "Own your library",
+     "how": "A premium player for your own music files and podcasts, bought once: smart playlists, lossless, CarPlay, no account.",
+     "why": "Avoids licensing while serving users fed up with subscriptions."
+    },
+    {
+     "name": "Creator-first radio",
+     "how": "Local and indie stations with tips going straight to hosts.",
+     "why": "A differentiated niche the big streamers ignore."
+    }
+   ],
+   "mvp": "Pick one: an AI creation tool with fair credits, or a pay-once player. 6–10 weeks.",
+   "moat": "Fairness brand; library lock-in for the player.",
+   "monetization": "Credit packs or a $9.99 lifetime player.",
+   "risk": "Effort 4: licensing if you touch catalog music; AI model costs."
+  },
+  "resale-deals": {
+   "thesis": "Sellers pay $14.99 a month and still meet scammers. Win on trust, and charge only when the user wins.",
+   "plays": [
+    {
+     "name": "Reseller co-pilot, paid on success",
+     "how": "Snap a photo → AI identifies the item, pulls sold prices across marketplaces, writes the listing and cross-posts. Charge 1–2% of the sale instead of a monthly fee.",
+     "why": "64 billing complaints: 'pay $14.99 a month and get nothing'. Success-based pricing removes the risk."
+    },
+    {
+     "name": "Scam shield",
+     "how": "Detects common scam messages, verifies buyers, checks in at safe meetup spots, and holds payment in escrow for shipped items.",
+     "why": "Users explicitly warn each other about scams; safety is the switching reason."
+    },
+    {
+     "name": "Deal alerts that pay for themselves",
+     "how": "Free price-drop alerts; pay only a share of what you save on alerted deals.",
+     "why": "Aligns price with value and undercuts flat subscriptions."
+    }
+   ],
+   "mvp": "Photo → price comps → listing writer for one resale platform. 6–8 weeks.",
+   "moat": "Sold-price history and seller workflows.",
+   "monetization": "1–2% success fee, or $4.99/mo for power sellers.",
+   "risk": "Marketplace APIs and terms for cross-posting; payments and escrow compliance."
+  },
+  "package-tracking": {
+   "thesis": "People refuse to pay to track packages they already paid to ship, and they worry about inbox scanning. Win with free, private tracking.",
+   "plays": [
+    {
+     "name": "Free forever, private by design",
+     "how": "Tracking numbers detected on-device from pasted text, screenshots and share-sheet; no inbox upload; no account.",
+     "why": "45 paywall and 30 privacy complaints are exactly this."
+    },
+    {
+     "name": "Delivery moment alerts",
+     "how": "Live Activities and Dynamic Island countdown, 'out for delivery' and 'left at door' alerts, porch photo reminders.",
+     "why": "Native iOS polish incumbents lack."
+    },
+    {
+     "name": "Returns made easy",
+     "how": "Track return windows and refunds owed; remind before deadlines.",
+     "why": "Money owed back is a reason to pay that tracking alone isn't."
+    }
+   ],
+   "mvp": "Carrier tracking (USPS, UPS, FedEx, Amazon), Live Activities, return reminders. 5–7 weeks.",
+   "moat": "Habit and family sharing.",
+   "monetization": "Free core; $9.99 lifetime for returns, history and family.",
+   "risk": "Carrier API access and costs. Note: this concept's numbers include a mis-grouped parcel-map app, so check the market size."
+  },
+  "fertility-baby": {
+   "thesis": "Exhausted parents hit paywalls on basic logging and clunky data entry. Win with effortless two-parent logging and trust.",
+   "plays": [
+    {
+     "name": "One tap, two parents, zero paywall on logging",
+     "how": "Free unlimited logging with real-time partner sync, Watch one-tap logging, Siri ('log a feed').",
+     "why": "73 paywall complaints; logging is the habit, so keep it free."
+    },
+    {
+     "name": "Insights worth paying for",
+     "how": "Sleep-window predictions, pump-versus-bottle balance (a direct user request), and pediatrician-ready reports.",
+     "why": "Charges for answers, not for data entry."
+    },
+    {
+     "name": "Data stays yours",
+     "how": "Stored on device and in iCloud, no ad SDKs, export anytime; for cycle tracking, an end-to-end encrypted option.",
+     "why": "Privacy is a major trust issue in this category."
+    }
+   ],
+   "mvp": "Feeds, sleep and diapers logging with partner sync, Watch app, weekly report. 6–8 weeks.",
+   "moat": "Family history and habits; switching mid-baby is painful.",
+   "monetization": "$39.99/yr or $59.99 per child lifetime for insights.",
+   "risk": "Health-adjacent claims: avoid medical advice and use careful wording."
+  },
+  "music-instruments": {
+   "thesis": "Free trials that silently charge and subscription-only songs. Win with ownership and real-instrument feedback.",
+   "plays": [
+    {
+     "name": "Own the songs you learn",
+     "how": "Free core lessons; buy song packs once ($2.99) and keep them forever.",
+     "why": "Trial-charge horror stories are common; ownership is the anti-subscription pitch."
+    },
+    {
+     "name": "Listens to your real instrument",
+     "how": "Pitch and timing detection for guitar, piano and voice with honest feedback and a practice streak that doesn't punish missed days.",
+     "why": "Quality of feedback decides whether learners stick."
+    },
+    {
+     "name": "Family plan, one price",
+     "how": "One purchase covers every learner in the house.",
+     "why": "Parents often buy for kids; per-person subscriptions put families off."
+    }
+   ],
+   "mvp": "One instrument, 30 lessons, 10 songs, pitch detection. 8–10 weeks.",
+   "moat": "Song catalog and learner progress.",
+   "monetization": "Song packs plus $49.99 lifetime all-access.",
+   "risk": "Song licensing for popular music; start with public-domain and original pieces."
+  },
+  "fiction-reading": {
+   "thesis": "Readers lose books when they cancel and get trapped in coin systems. Win with fair ownership.",
+   "plays": [
+    {
+     "name": "Buy chapters you keep forever",
+     "how": "Transparent per-chapter pricing; purchased content stays after any cancellation.",
+     "why": "'Cancel and lose everything you paid for' is the top complaint."
+    },
+    {
+     "name": "Authors keep 80%",
+     "how": "Indie and serial authors publish directly with a far better revenue split.",
+     "why": "Supply wins this market; better author economics attract the content."
+    },
+    {
+     "name": "Reading tracker built in",
+     "how": "Goodreads-style tracking, shelves and stats across any book, not just this store's.",
+     "why": "Users asked for it, and it makes the app useful before they buy."
+    }
+   ],
+   "mvp": "Author upload, chapter store, tracker. 10–12 weeks plus author recruiting.",
+   "moat": "Exclusive authors and reader libraries.",
+   "monetization": "Chapter sales with a 20% platform cut.",
+   "risk": "Effort 5: content supply and moderation."
+  },
+  "photo-editor": {
+   "thesis": "Editors demand full library access and charge before showing results. Win on privacy and one-tap results for specific jobs.",
+   "plays": [
+    {
+     "name": "Never asks for your whole library",
+     "how": "Works only on photos you pick; everything on-device.",
+     "why": "Users explicitly refuse full library access."
+    },
+    {
+     "name": "Try before you pay, for real",
+     "how": "Every effect fully previewable; pay $9.99 once.",
+     "why": "'Makes you pay to see what it can even do' is a recurring complaint."
+    },
+    {
+     "name": "Built for a job",
+     "how": "One-tap packs for product photos (resellers), real-estate listings or headshots.",
+     "why": "Job-specific results justify payment better than generic filters."
+    }
+   ],
+   "mvp": "Picker-based editor with background removal and 3 job packs. 6–8 weeks.",
+   "moat": "Job presets tuned for specific sellers and creators.",
+   "monetization": "$9.99 lifetime; job packs $3.99.",
+   "risk": "Apple Photos and CapCut keep adding free AI tools."
+  },
+  "driving-nav": {
+   "thesis": "Truckers and drivers pay for 'free' apps that are really subscriptions. Win with fair pricing for a specific driver.",
+   "plays": [
+    {
+     "name": "Built for one kind of driver",
+     "how": "Pick a segment (owner-operators, RVers, delivery gig drivers) with routing for their vehicle, parking and fuel prices.",
+     "why": "Generic maps can't serve vehicle-specific needs."
+    },
+    {
+     "name": "Honest free tier",
+     "how": "Routing and parking free; pay for offline maps, logs and expense reports.",
+     "why": "'Says free, it's all a subscription' is the top complaint."
+    },
+    {
+     "name": "Community data",
+     "how": "Drivers report parking, scales and hazards; contributors get Pro free.",
+     "why": "Crowd data becomes a moat incumbents can't buy."
+    }
+   ],
+   "mvp": "Segment-specific parking and fuel finder with CarPlay. 8–10 weeks.",
+   "moat": "Crowd-sourced data.",
+   "monetization": "$9.99/mo or $79/yr for Pro tools.",
+   "risk": "Effort 3: map data costs and routing liability."
+  }
+ }
+}

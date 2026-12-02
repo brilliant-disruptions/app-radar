@@ -109,6 +109,7 @@ footer{margin-top:64px;color:var(--faint);font-size:12px}
   <section id="concepts-sec">
     <div class="sec-head"><div><h2>Concepts to build</h2><div class="sec-sub">Apps grouped by the job they do, ranked by expected value = reachable revenue × chance of winning ÷ build effort. Small and large categories compete on the same scale.</div></div>
       <div class="ctl" style="display:flex;gap:8px;flex-wrap:wrap"><select id="fEffort" aria-label="Max effort"><option value="5">Any effort</option><option value="3">Effort ≤ 3</option><option value="2">Effort ≤ 2</option><option value="1">Effort 1</option></select><select id="fShow" aria-label="Show"><option value="">All but passed</option><option value="all">Everything</option><option value="watch">Watchlist</option></select></div></div>
+    <div class="card" id="pattern" style="margin-bottom:18px"></div>
     <div class="card cmap" id="cmap"></div>
     <div class="briefs" id="ccards" style="margin-top:22px"></div>
   </section>
@@ -215,9 +216,13 @@ function ccard(c, i) {
       h('div', {class: 'bcol'},
         h('div', {class: 'blk'}, h('div', {class: 'blk-t'}, `What users hate (${c.reviews} reviews)`), h('div', {}, (c.aiPains || c.pains || 'Collecting reviews').split(' | ').join(' · ')), c.topPainQuote ? h('p', {class: 'quote'}, `“${c.topPainQuote}”`) : null),
         h('div', {class: 'blk'}, h('div', {class: 'blk-t'}, 'What users ask for'), h('div', {}, (c.aiAsks || c.asks || '—').split(' | ').join(' · ')), ...(c.askQuotes || '').split(' ¶ ').filter(Boolean).slice(0, 2).map(q => h('p', {class: 'quote'}, `“${q}”`))),
-        h('div', {class: 'blk'}, h('div', {class: 'blk-t'}, 'Your wedge'), h('div', {class: 'wedge'}, h('ol', {}, ((c.aiSummary ? [c.aiSummary] : []).concat((c.wedge || '').split(' · ').filter(Boolean))).map(w => h('li', {}, w))))))));
+        h('div', {class: 'blk'}, h('div', {class: 'blk-t'}, 'Your wedge'), h('div', {class: 'wedge'}, h('ol', {}, ((c.aiSummary ? [c.aiSummary] : []).concat((c.wedge || '').split(' · ').filter(Boolean))).map(w => h('li', {}, w))))))),
+    c.disruption ? h('div', {class: 'bcol', style: 'border-top:1px solid var(--line)'},
+      h('div', {class: 'blk-t'}, 'Disruptive plays'), h('p', {style: 'font:400 17px/1.45 var(--serif);margin:0 0 12px'}, c.disruption.thesis),
+      h('div', {style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px'}, c.disruption.plays.map((p, k) => h('div', {class: 'wedge'}, h('b', {}, `${k + 1}. ${p.name}`), h('p', {style: 'margin:6px 0'}, p.how), h('div', {class: 'muted', style: 'font-size:13px'}, 'Why it hurts incumbents: ' + p.why)))),
+      h('dl', {class: 'sig', style: 'margin-top:12px'}, ...[['MVP', c.disruption.mvp], ['Moat', c.disruption.moat], ['Pricing', c.disruption.monetization], ['Risk', c.disruption.risk]].flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]))) : null);
 }
-function renderConcepts() { drawMap(); const L = cfilter().slice(0, 10); $('ccards').replaceChildren(...(L.length ? L.map(ccard) : [h('div', {class: 'card empty'}, 'No concepts match.')])); }
+function renderConcepts() { if (D.pattern) $('pattern').replaceChildren(h('div', {class: 'blk-t'}, D.pattern.title), h('p', {style: 'margin:0;font:400 17px/1.5 var(--serif)'}, D.pattern.body)); drawMap(); const L = cfilter().slice(0, 10); $('ccards').replaceChildren(...(L.length ? L.map(ccard) : [h('div', {class: 'card empty'}, 'No concepts match.')])); }
 
 
 function spark(series) {

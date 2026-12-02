@@ -572,6 +572,10 @@ def build(today):
         prices_by_id={int(k): v for k, v in prices.items()}, intl=load_intl(),
         keywords=[k for k in kws if k["difficulty"] is not None], weeks_in_chart=weeks_in_chart)
     ai_label_concepts(today, crow, reviews_by_id, cmembers)
+    dis = json.loads((ROOT / "disruptions.json").read_text()) if (ROOT / "disruptions.json").exists() else {"concepts": {}}
+    for r in crow:
+        if r["concept"] in dis.get("concepts", {}):
+            r["disruption"] = dis["concepts"][r["concept"]]
     for r in crow:
         lab = ai_labels_for(r["concept"])
         if lab:
@@ -603,7 +607,7 @@ def build(today):
         "climbers": sorted([a for a in apps if a["rankWoW"]], key=lambda a: -a["rankWoW"])[:20],
         "fastestGrowing": sorted([a for a in apps if a["ratingsPerDay7"] is not None], key=lambda a: -a["ratingsPerDay7"])[:20],
         "newEntrants": sorted([a for a in apps if a["newThisWeek"]], key=lambda a: a["rank"])[:30],
-        "briefs": briefs[:15], "concepts": crow, "conceptMembers": cmembers,
+        "briefs": briefs[:15], "concepts": crow, "pattern": dis.get("pattern"), "conceptMembers": cmembers,
         "unclustered": sorted([{"app": a["app"], "category": a["category"], "rank": a["grossingRank"], "mrr": a["estMrrMid"]} for a in unclustered], key=lambda a: -a["mrr"])[:40],
         "keywords": kws, "apps": apps, "excluded": excluded, "runs": log[-14:],
     }
